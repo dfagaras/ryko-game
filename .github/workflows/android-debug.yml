@@ -87,6 +87,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Google no longer serves the obsolete `tools` package that v3 installs by default.
+          packages: platform-tools
 
       - name: Install Android packages and debug key
         shell: bash
