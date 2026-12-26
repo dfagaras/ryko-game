@@ -10,13 +10,13 @@ const BACKGROUND_MUSIC_KEY := "ryko/background_music_enabled"
 const MUSIC_BUS_NAME := "RYKO_MUSIC"
 const W := 720.0
 
-const PANEL := Color("#24224A")
-const PLAYFIELD_BG := Color("#2F2C5C")
-const CREAM := Color("#F6F0E4")
-const AQUA := Color("#3EC6C0")
-const CORAL := Color("#FF6F6A")
-const AMBER := Color("#F0C14B")
-const MUTED := Color("#B7B1D4")
+const PANEL := Color("#1D2027")
+const PLAYFIELD_BG := Color("#252932")
+const CREAM := Color("#F0ECE3")
+const AQUA := Color("#C4C9D2")
+const CORAL := Color("#E86155")
+const AMBER := Color("#F0ECE3")
+const MUTED := Color("#878E9C")
 
 # Keep the extra Settings controls in the free space between SPEED and BACK.
 const MUSIC_BUTTON_RECT := Rect2(145.0, 736.0, 205.0, 52.0)
@@ -245,7 +245,7 @@ func _level_display_name(path: String) -> String:
 
 
 func _draw_levels_overlay() -> void:
-	RykoFlatSpaceUi.draw_round_rect(self, LEVELS_PANEL_RECT, Color(PANEL, 0.98), 28.0)
+	RykoFlatSpaceUi.draw_round_rect_border(self, LEVELS_PANEL_RECT, PANEL, Color(MUTED, 0.35), 8.0, 1.4)
 	_draw_centered("MISSIONS", Vector2(W * 0.5, 310.0), 27, CREAM)
 
 	if level_files.is_empty():
@@ -275,12 +275,12 @@ func _draw_levels_overlay() -> void:
 		_draw_centered(import_status, Vector2(W * 0.5, 772.0), 10, AQUA)
 
 	if _page_count() > 1:
-		_draw_action_button(LEVELS_PREV_RECT, "PREV", AQUA if level_page > 0 else MUTED)
+		_draw_action_button(LEVELS_PREV_RECT, "PREV", PLAYFIELD_BG if level_page > 0 else MUTED)
 		RykoFlatSpaceUi.draw_round_rect(self, LEVELS_PAGE_RECT, PLAYFIELD_BG, 18.0)
 		_draw_centered("%d / %d" % [level_page + 1, _page_count()], LEVELS_PAGE_RECT.get_center(), 16, CREAM)
-		_draw_action_button(LEVELS_NEXT_RECT, "NEXT", AQUA if level_page < _page_count() - 1 else MUTED)
+		_draw_action_button(LEVELS_NEXT_RECT, "NEXT", PLAYFIELD_BG if level_page < _page_count() - 1 else MUTED)
 
-	_draw_action_button(LEVELS_BACK_RECT, "BACK", AQUA)
+	_draw_action_button(LEVELS_BACK_RECT, "BACK", PLAYFIELD_BG)
 
 
 func _open_import_dialog() -> void:
@@ -404,8 +404,8 @@ func _sanitize_level_id(value: String) -> String:
 
 
 func _draw_action_button(rect: Rect2, label: String, accent: Color) -> void:
-	RykoFlatSpaceUi.draw_round_rect(self, rect, Color(accent, 0.92), minf(22.0, rect.size.y * 0.42))
-	_draw_centered(label, rect.get_center(), 16, CREAM if accent != AMBER else Color("#161533"))
+	RykoFlatSpaceUi.draw_round_rect(self, rect, accent, 8.0)
+	_draw_centered(label, rect.get_center(), 16, Color("#16181D") if accent == CORAL or accent == AMBER else CREAM)
 
 
 func _draw_centered(text: String, center: Vector2, font_size: int, color: Color) -> void:

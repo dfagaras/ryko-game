@@ -141,7 +141,7 @@ func _draw() -> void:
 
 	if menu_open:
 		_set_draw_offset(Vector2.ZERO)
-		draw_rect(full_area, Color(RykoFlatSpaceUi.BG, POPUP_DIM_ALPHA), true)
+		draw_rect(full_area, Color(RykoFlatSpaceUi.BG, 0.82), true)
 		_set_draw_offset(Vector2(layout_content_x, layout_menu_y_offset))
 		var launcher := get_node_or_null("LevelLauncherAccess")
 		var missions_overlay_open := launcher != null and bool(launcher.get("overlay_open"))
@@ -153,23 +153,22 @@ func _draw() -> void:
 
 func _draw_title_screen() -> void:
 	RykoFlatSpaceUi.draw_logo(self, score_font, Vector2(W * 0.5, 280.0))
-	_draw_title_button(TITLE_PLAY_RECT, "PLAY", RykoFlatSpaceUi.CORAL, RykoFlatSpaceUi.CORAL_DEPTH, "play")
-	_draw_title_button(TITLE_MISSIONS_RECT, "MISSIONS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_DEEP, "missions")
-	_draw_title_button(TITLE_ENDLESS_RECT, "ENDLESS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_DEEP, "endless")
+	_draw_title_button(TITLE_PLAY_RECT, "PLAY", RykoFlatSpaceUi.CORAL, RykoFlatSpaceUi.CORAL, "play")
+	_draw_title_button(TITLE_MISSIONS_RECT, "MISSIONS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_SOFT, "missions")
+	_draw_title_button(TITLE_ENDLESS_RECT, "ENDLESS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_SOFT, "endless")
 
 	var music_on := bool(ProjectSettings.get_setting("ryko/background_music_enabled", true))
-	RykoFlatSpaceUi.draw_round_rect(self, Rect2(TITLE_SOUND_RECT.position + Vector2(0.0, 5.0), TITLE_SOUND_RECT.size), RykoFlatSpaceUi.PANEL_DEEP, 36.0)
-	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SOUND_RECT, RykoFlatSpaceUi.PAUSE, 36.0)
+	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SOUND_RECT, RykoFlatSpaceUi.PANEL_SOFT, 8.0)
 	RykoFlatSpaceUi.draw_speaker_icon(self, TITLE_SOUND_RECT.get_center(), RykoFlatSpaceUi.CREAM, not music_on)
-	RykoFlatSpaceUi.draw_round_rect(self, Rect2(TITLE_SETTINGS_RECT.position + Vector2(0.0, 5.0), TITLE_SETTINGS_RECT.size), RykoFlatSpaceUi.PANEL_DEEP, 36.0)
-	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SETTINGS_RECT, RykoFlatSpaceUi.PAUSE, 36.0)
+	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SETTINGS_RECT, RykoFlatSpaceUi.PANEL_SOFT, 8.0)
 	RykoFlatSpaceUi.draw_gear_icon(self, TITLE_SETTINGS_RECT.get_center(), RykoFlatSpaceUi.CREAM)
 	RykoFlatSpaceUi.draw_label(self, hud_font, "BEST  %s" % _format_score(best_score), Vector2(W * 0.5, 1148.0), 16, Color(RykoFlatSpaceUi.MUTED, 0.95))
 
 
 func _draw_title_button(rect: Rect2, label: String, fill: Color, depth: Color, button_id: String) -> void:
-	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, fill, depth, 42.0, title_pressed_button == button_id)
-	RykoFlatSpaceUi.draw_label(self, round_font, label, face.get_center(), 26, RykoFlatSpaceUi.CREAM)
+	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, fill, depth, 8.0, title_pressed_button == button_id)
+	var label_color := RykoFlatSpaceUi.BG if fill == RykoFlatSpaceUi.CORAL else RykoFlatSpaceUi.CREAM
+	RykoFlatSpaceUi.draw_label(self, round_font, label, face.get_center(), 26, label_color)
 
 
 func _draw_menu_overlay() -> void:
@@ -183,11 +182,11 @@ func _draw_menu_overlay() -> void:
 
 
 func _draw_pause_popup() -> void:
-	RykoFlatSpaceUi.draw_round_rect(self, POPUP_PANEL_RECT, Color(RykoFlatSpaceUi.PANEL, 0.98), 32.0)
+	RykoFlatSpaceUi.draw_round_rect_border(self, POPUP_PANEL_RECT, RykoFlatSpaceUi.PANEL, Color(RykoFlatSpaceUi.MUTED, 0.35), 8.0, 1.4)
 	RykoFlatSpaceUi.draw_label(self, score_font, "PAUSED", Vector2(W * 0.5, 270.0), 32, RykoFlatSpaceUi.CREAM)
-	_draw_pause_button(_popup_resume_rect(), "RESUME", RykoFlatSpaceUi.GOLD, PAUSE_BUTTON_RESUME)
+	_draw_pause_button(_popup_resume_rect(), "RESUME", RykoFlatSpaceUi.CORAL, PAUSE_BUTTON_RESUME)
 	_draw_pause_button(_popup_main_menu_rect(), "MAIN MENU", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_MAIN_MENU)
-	_draw_pause_button(_popup_restart_rect(), "RESTART", RykoFlatSpaceUi.CORAL, PAUSE_BUTTON_RESTART)
+	_draw_pause_button(_popup_restart_rect(), "RESTART", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_RESTART)
 	_draw_pause_button(_popup_settings_rect(), "SETTINGS", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_SETTINGS)
 	_draw_pause_button(_popup_how_to_play_rect(), "HOW TO PLAY", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_HOW_TO_PLAY)
 
@@ -195,18 +194,18 @@ func _draw_pause_popup() -> void:
 func _draw_pause_button(button_rect: Rect2, label: String, fill: Color, button_id: String) -> void:
 	var pressed := pause_button_pressed_visual == button_id
 	var depth := fill.darkened(0.22)
-	var face := RykoFlatSpaceUi.draw_depth_button(self, button_rect, fill, depth, 28.0, pressed)
-	var label_color := RykoFlatSpaceUi.BG if fill == RykoFlatSpaceUi.GOLD else RykoFlatSpaceUi.CREAM
+	var face := RykoFlatSpaceUi.draw_depth_button(self, button_rect, fill, depth, 8.0, pressed)
+	var label_color := RykoFlatSpaceUi.BG if fill == RykoFlatSpaceUi.CORAL else RykoFlatSpaceUi.CREAM
 	RykoFlatSpaceUi.draw_label(self, round_font, label, face.get_center(), 22, label_color)
 
 
 func _draw_settings_popup() -> void:
-	RykoFlatSpaceUi.draw_round_rect(self, SETTINGS_POPUP_RECT, Color(RykoFlatSpaceUi.PANEL, 0.98), 32.0)
+	RykoFlatSpaceUi.draw_round_rect_border(self, SETTINGS_POPUP_RECT, RykoFlatSpaceUi.PANEL, Color(RykoFlatSpaceUi.MUTED, 0.35), 8.0, 1.4)
 	RykoFlatSpaceUi.draw_label(self, score_font, "SETTINGS", Vector2(W * 0.5, 310.0), 30, RykoFlatSpaceUi.CREAM)
 	_draw_menu_action_button(_settings_backgrounds_rect(), "BACKGROUNDS", RykoFlatSpaceUi.PANEL_SOFT)
 	_draw_menu_action_button(_settings_ball_sounds_rect(), "BALL SOUNDS", RykoFlatSpaceUi.PANEL_SOFT)
 	_draw_menu_action_button(_settings_speed_rect(), "SPEED  %s" % BALL_SPEED_LABELS[selected_ball_speed], RykoFlatSpaceUi.PANEL_SOFT)
-	_draw_menu_action_button(_settings_back_rect(), "BACK", RykoFlatSpaceUi.INDIGO)
+	_draw_menu_action_button(_settings_back_rect(), "BACK", RykoFlatSpaceUi.PANEL_SOFT)
 
 
 func _pause_button_at_point(pointer: Vector2) -> String:

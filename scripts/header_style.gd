@@ -37,6 +37,6 @@ func _draw_header() -> void:
 		score_font,
 		_format_score(score),
 		str(turn),
-		"x%d" % ball_count,
+		"×%d" % ball_count,
 		_menu_button_rect()
 	)

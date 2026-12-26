@@ -1,11 +1,15 @@
 extends "res://scripts/main.gd"
 
 const HEADER_FONT: Font = preload("res://assets/fonts/Oxanium-VariableFont_wght.ttf")
-const HEADER_HEIGHT := 112.0
+const HEADER_HEIGHT := 80.0
 const HEADER_RECT := Rect2(0.0, 0.0, W, HEADER_HEIGHT)
+const HEADER_BOARD_GAP := 16.0
+const BOARD_FOOTER_GAP := 16.0
+const FOOTER_VISUAL_TOP := 1108.0
+const FOOTER_VISUAL_HEIGHT := 80.0
 
-const FOOTER_HEIGHT := 128.0
-const FOOTER_Y := 1134.0
+const FOOTER_HEIGHT := 80.0
+const FOOTER_Y := 1108.0
 const FOOTER_CONTROL_SIZE := 108.0
 const FOOTER_CONTROL_CENTER_Y := 1198.0
 const FOOTER_SIDE_SCOPE_GAP := 116.0
@@ -151,24 +155,19 @@ func _start_music_crossfade() -> void:
 
 
 func _update_responsive_layout() -> void:
-	# Keep the established safe-area/footer behavior, but reserve the real
-	# aspect-ratio height of the full-width illustrated header.
 	super._update_responsive_layout()
 	var safe_insets := _safe_vertical_insets(layout_viewport_size)
-	var header_target_y := safe_insets.x
-	var footer_target_y := layout_viewport_size.y - safe_insets.y - 18.0 - FOOTER_HEIGHT
-	footer_target_y = maxf(FOOTER_Y, footer_target_y)
-
-	layout_header_y_offset = header_target_y
-	layout_footer_y_offset = footer_target_y - FOOTER_Y
-
-	var available_top := header_target_y + HEADER_HEIGHT
-	var available_bottom := footer_target_y - 14.0
 	var board_height := LAUNCH_LINE_Y - BOARD_TOP
-	var centered_board_y := available_top
-	if available_bottom - available_top > board_height:
-		centered_board_y += (available_bottom - available_top - board_height) * 0.5
-	layout_board_y_offset = centered_board_y - BOARD_TOP
+	var composition_height := HEADER_HEIGHT + HEADER_BOARD_GAP + board_height + BOARD_FOOTER_GAP + FOOTER_VISUAL_HEIGHT
+	var safe_top := safe_insets.x
+	var safe_bottom := layout_viewport_size.y - safe_insets.y
+	var composition_top := safe_top + maxf(0.0, (safe_bottom - safe_top - composition_height) * 0.5)
+
+	# Keep header, board, and footer as one stack so tall phones never open
+	# large empty gaps between those three pieces.
+	layout_board_y_offset = composition_top + HEADER_HEIGHT + HEADER_BOARD_GAP - BOARD_TOP
+	layout_header_y_offset = composition_top
+	layout_footer_y_offset = layout_board_y_offset + LAUNCH_LINE_Y + BOARD_FOOTER_GAP - FOOTER_VISUAL_TOP
 
 
 func _start_new_run() -> void:
@@ -287,7 +286,7 @@ func _footer_rect() -> Rect2:
 
 
 func _draw_footer() -> void:
-	var deck := Rect2(Vector2(-layout_content_x + 12.0, FOOTER_Y + 8.0), Vector2(layout_viewport_size.x - 24.0, 112.0))
+	var deck := Rect2(Vector2(BOARD_LEFT, FOOTER_VISUAL_TOP), Vector2(BOARD_RIGHT - BOARD_LEFT, FOOTER_VISUAL_HEIGHT))
 	RykoFlatSpaceUi.draw_footer_deck(
 		self,
 		HEADER_FONT,
@@ -302,20 +301,19 @@ func _draw_footer() -> void:
 
 
 func _menu_button_rect() -> Rect2:
-	return Rect2(Vector2(628.0, 28.0), Vector2(58.0, 52.0))
+	return Rect2(Vector2(640.0, 22.0), Vector2(52.0, 48.0))
 
 
 func _recall_button_rect() -> Rect2:
-	return Rect2(Vector2(478.0, 1168.0), Vector2(214.0, 64.0))
+	return Rect2(Vector2(448.0, 1130.0), Vector2(244.0, 52.0))
 
 
 func _speed_module_rect() -> Rect2:
-	return Rect2(Vector2(28.0, 1150.0), Vector2(432.0, 88.0))
+	return Rect2(Vector2(28.0, 1110.0), Vector2(404.0, 76.0))
 
 
 func _radio_speed_track_rect() -> Rect2:
-	var module := _speed_module_rect()
-	return Rect2(module.position + Vector2(22.0, 46.0), Vector2(module.size.x - 44.0, 18.0))
+	return Rect2(Vector2(28.0, 1130.0), Vector2(404.0, 52.0))
 
 
 func _radio_speed_interaction_rect() -> Rect2:

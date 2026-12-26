@@ -2057,8 +2057,7 @@ func _draw_active_balls() -> void:
 			draw_circle(body.position, BALL_RADIUS, NOVA_RED)
 			draw_circle(body.position, 4.0, CREAM)
 		else:
-			draw_circle(body.position, BALL_RADIUS, AQUA)
-			draw_circle(body.position, 4.0, CREAM)
+			draw_circle(body.position, BALL_RADIUS, RykoFlatSpaceUi.CREAM)
 
 
 func _draw_aim_guide() -> void:
@@ -2066,7 +2065,7 @@ func _draw_aim_guide() -> void:
 	# the reference game, while stopping at the first board wall. No reflected
 	# trajectory is shown after that contact.
 	var dot_radius := lerpf(1.4, 5.2, pull_strength)
-	var start_offset := 56.0
+	var start_offset := 28.0
 	var edge_distance := _distance_to_board_edge(launcher, aim_direction)
 	if edge_distance <= start_offset + dot_radius:
 		return
@@ -2079,7 +2078,7 @@ func _draw_aim_guide() -> void:
 	for index in range(segment_count + 1):
 		var distance := guide_length * float(index) / float(segment_count)
 		var fade := lerpf(0.96, 0.62, distance / maxf(guide_length, 1.0))
-		draw_circle(start + aim_direction * distance, dot_radius, Color(AQUA, fade))
+		draw_circle(start + aim_direction * distance, dot_radius, Color(RykoFlatSpaceUi.CREAM, fade * 0.72))
 
 
 func _distance_to_board_edge(origin: Vector2, direction: Vector2) -> float:
@@ -2563,9 +2562,8 @@ func _draw_ball_sound_card(sound_index: int) -> void:
 
 
 func _draw_menu_action_button(rect: Rect2, label: String, accent: Color) -> void:
-	var depth := accent.darkened(0.22)
-	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, accent, depth, minf(28.0, rect.size.y * 0.42), false)
-	var label_color := RykoFlatSpaceUi.BG if accent == RykoFlatSpaceUi.GOLD else RykoFlatSpaceUi.CREAM
+	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, accent, accent, 8.0, false)
+	var label_color := RykoFlatSpaceUi.BG if accent == RykoFlatSpaceUi.CORAL or accent == RykoFlatSpaceUi.CREAM else RykoFlatSpaceUi.CREAM
 	RykoFlatSpaceUi.draw_label(self, UI_FONT, label, face.get_center(), 18, label_color)
 
 
@@ -2917,7 +2915,7 @@ func _draw_launcher() -> void:
 
 
 func _draw_game_over() -> void:
-	RykoFlatSpaceUi.draw_round_rect(self, Rect2(70.0, 430.0, 580.0, 280.0), Color(RykoFlatSpaceUi.PANEL, 0.96), 28.0)
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(70.0, 430.0, 580.0, 280.0), RykoFlatSpaceUi.PANEL, 8.0)
 	RykoFlatSpaceUi.draw_label(self, UI_FONT, "ROUND OVER", Vector2(W * 0.5, 500.0), 36, RykoFlatSpaceUi.CORAL)
 	RykoFlatSpaceUi.draw_label(self, UI_FONT, "ROUND %d" % turn, Vector2(W * 0.5, 555.0), 22, RykoFlatSpaceUi.CREAM)
 	RykoFlatSpaceUi.draw_label(self, UI_FONT, "TAP TO RESTART", Vector2(W * 0.5, 620.0), 18, RykoFlatSpaceUi.GOLD)

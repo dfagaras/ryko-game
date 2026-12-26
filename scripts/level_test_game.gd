@@ -45,13 +45,13 @@ func _levels_back_rect() -> Rect2:
 
 
 func _draw_settings_popup() -> void:
-	RykoFlatSpaceUi.draw_round_rect(self, SETTINGS_POPUP_RECT, Color(RykoFlatSpaceUi.PANEL, 0.98), 32.0)
+	RykoFlatSpaceUi.draw_round_rect_border(self, SETTINGS_POPUP_RECT, RykoFlatSpaceUi.PANEL, Color(RykoFlatSpaceUi.MUTED, 0.35), 8.0, 1.4)
 	RykoFlatSpaceUi.draw_label(self, UI_FONT, "SETTINGS", Vector2(W * 0.5, 310.0), 30, RykoFlatSpaceUi.CREAM)
 	_draw_menu_action_button(_settings_backgrounds_rect(), "BACKGROUNDS", RykoFlatSpaceUi.PANEL_SOFT)
 	_draw_menu_action_button(_settings_ball_sounds_rect(), "BALL SOUNDS", RykoFlatSpaceUi.PANEL_SOFT)
 	_draw_menu_action_button(_settings_speed_rect(), "SPEED  %s" % BALL_SPEED_LABELS[selected_ball_speed], RykoFlatSpaceUi.PANEL_SOFT)
 	_draw_menu_action_button(_settings_levels_rect(), "LEVELS", RykoFlatSpaceUi.CORAL)
-	_draw_menu_action_button(_settings_back_rect(), "BACK", RykoFlatSpaceUi.INDIGO)
+	_draw_menu_action_button(_settings_back_rect(), "BACK", RykoFlatSpaceUi.PANEL_SOFT)
 
 
 func _draw_menu_overlay() -> void:
@@ -63,7 +63,7 @@ func _draw_menu_overlay() -> void:
 
 func _draw_levels_popup() -> void:
 	_refresh_level_catalog()
-	RykoFlatSpaceUi.draw_round_rect(self, LEVELS_PANEL_RECT, Color(RykoFlatSpaceUi.PANEL, 0.98), 28.0)
+	RykoFlatSpaceUi.draw_round_rect_border(self, LEVELS_PANEL_RECT, RykoFlatSpaceUi.PANEL, Color(RykoFlatSpaceUi.MUTED, 0.35), 8.0, 1.4)
 	RykoFlatSpaceUi.draw_label(self, UI_FONT, "MISSIONS", Vector2(W * 0.5, 345.0), 27, RykoFlatSpaceUi.CREAM)
 
 	if authored_level_files.is_empty():
@@ -87,7 +87,7 @@ func _draw_levels_popup() -> void:
 			if selected:
 				_draw_centered_label("ACTIVE", Vector2(rect.end.x - 42.0, rect.get_center().y), 9, AQUA)
 
-	_draw_menu_action_button(_levels_back_rect(), "BACK", AQUA)
+	_draw_menu_action_button(_levels_back_rect(), "BACK", RykoFlatSpaceUi.PANEL_SOFT)
 
 
 func _level_option_rect(index: int) -> Rect2:
@@ -673,9 +673,8 @@ func _draw_active_balls() -> void:
 			continue
 		var is_ghost := bool(entry.get("ghost", false))
 		var is_supernova := bool(entry.get("supernova", false))
-		var fill := GHOST_PURPLE if is_ghost else (NOVA_RED if is_supernova else AQUA)
+		var fill := GHOST_PURPLE if is_ghost else (NOVA_RED if is_supernova else RykoFlatSpaceUi.CREAM)
 		draw_circle(body.position, radius, Color(fill, 0.72 if is_ghost else 1.0))
-		draw_circle(body.position, maxf(1.0, radius * 0.42), CREAM)
 		if is_supernova:
 			draw_arc(body.position, radius + maxf(1.0, radius * 0.18), 0.0, TAU, 24, NOVA_ORANGE, maxf(1.0, radius * 0.22), true)
 
