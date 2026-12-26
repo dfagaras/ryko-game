@@ -287,15 +287,16 @@ func _footer_rect() -> Rect2:
 
 
 func _draw_footer() -> void:
-	_draw_flat_recall_button()
+	var deck := Rect2(Vector2(-layout_content_x + 12.0, FOOTER_Y + 8.0), Vector2(layout_viewport_size.x - 24.0, 112.0))
+	RykoFlatSpaceUi.draw_footer_deck(self, HEADER_FONT, deck, launcher.x, _recall_button_rect(), state == TurnState.FIRING)
 
 
 func _menu_button_rect() -> Rect2:
-	return Rect2(Vector2(644.0, 28.0), Vector2(52.0, 52.0))
+	return Rect2(Vector2(628.0, 28.0), Vector2(58.0, 52.0))
 
 
 func _recall_button_rect() -> Rect2:
-	return Rect2(Vector2(468.0, 1168.0), Vector2(220.0, 64.0))
+	return Rect2(Vector2(468.0, 1174.0), Vector2(220.0, 58.0))
 
 
 func _radio_scope_outer_rect() -> Rect2:

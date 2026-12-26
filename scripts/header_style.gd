@@ -31,16 +31,12 @@ func _configure_header_fonts() -> void:
 
 
 func _draw_header() -> void:
-	RykoFlatSpaceUi.draw_label(self, hud_font, "SCORE", Vector2(86.0, 28.0), 13, Color(RykoFlatSpaceUi.MUTED, 0.95))
-	RykoFlatSpaceUi.draw_label(self, score_font, _format_score(score), Vector2(86.0, 62.0), 30, RykoFlatSpaceUi.CREAM)
-
-	var round_rect := Rect2(246.0, 28.0, 228.0, 52.0)
-	RykoFlatSpaceUi.draw_round_rect(self, round_rect, RykoFlatSpaceUi.PANEL, 26.0)
-	RykoFlatSpaceUi.draw_label(self, round_font, "ROUND %d" % turn, round_rect.get_center(), 22, RykoFlatSpaceUi.CREAM)
-
-	draw_circle(Vector2(548.0, 54.0), 8.0, RykoFlatSpaceUi.CREAM)
-	RykoFlatSpaceUi.draw_label(self, balls_font, "x%d" % ball_count, Vector2(592.0, 54.0), 22, RykoFlatSpaceUi.CREAM)
-
-	var pause_rect := _menu_button_rect()
-	RykoFlatSpaceUi.draw_round_rect(self, pause_rect, RykoFlatSpaceUi.PAUSE, 16.0)
-	RykoFlatSpaceUi.draw_pause_icon(self, pause_rect.get_center(), RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_header_deck(
+		self,
+		hud_font,
+		score_font,
+		_format_score(score),
+		str(turn),
+		"x%d" % ball_count,
+		_menu_button_rect()
+	)

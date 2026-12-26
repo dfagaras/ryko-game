@@ -158,8 +158,10 @@ func _draw_title_screen() -> void:
 	_draw_title_button(TITLE_ENDLESS_RECT, "ENDLESS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_DEEP, "endless")
 
 	var music_on := bool(ProjectSettings.get_setting("ryko/background_music_enabled", true))
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(TITLE_SOUND_RECT.position + Vector2(0.0, 5.0), TITLE_SOUND_RECT.size), RykoFlatSpaceUi.PANEL_DEEP, 36.0)
 	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SOUND_RECT, RykoFlatSpaceUi.PAUSE, 36.0)
 	RykoFlatSpaceUi.draw_speaker_icon(self, TITLE_SOUND_RECT.get_center(), RykoFlatSpaceUi.CREAM, not music_on)
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(TITLE_SETTINGS_RECT.position + Vector2(0.0, 5.0), TITLE_SETTINGS_RECT.size), RykoFlatSpaceUi.PANEL_DEEP, 36.0)
 	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SETTINGS_RECT, RykoFlatSpaceUi.PAUSE, 36.0)
 	RykoFlatSpaceUi.draw_gear_icon(self, TITLE_SETTINGS_RECT.get_center(), RykoFlatSpaceUi.CREAM)
 	RykoFlatSpaceUi.draw_label(self, hud_font, "BEST  %s" % _format_score(best_score), Vector2(W * 0.5, 1148.0), 16, Color(RykoFlatSpaceUi.MUTED, 0.95))

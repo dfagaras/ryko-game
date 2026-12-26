@@ -190,6 +190,7 @@ var layout_board_y_offset := 0.0
 var layout_footer_y_offset := 0.0
 var layout_menu_y_offset := 0.0
 var active_draw_offset := Vector2.ZERO
+var wall_bounce_flashes: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -1203,6 +1204,7 @@ func _physics_process(delta: float) -> void:
 	_update_ion_beam_effects(delta)
 	_update_supernova_effects(delta)
 	_update_block_hit_flashes(delta)
+	_update_wall_bounce_flashes(delta)
 	_update_supernova_core_pulses(delta)
 	if state == TurnState.ADVANCING:
 		_process_board_advance(delta)
@@ -1232,6 +1234,8 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.bounce(collision.get_normal()).normalized() * BALL_SPEED * ball_speed_multiplier
 			entry["velocity"] = velocity
 			var collider := collision.get_collider()
+			if collider is StaticBody2D and String(collider.get_meta("kind", "")) == "wall":
+				_note_wall_bounce(collision.get_position(), collision.get_normal())
 			if collider is StaticBody2D and collider.get_meta("kind", "") == "block":
 				var should_absorb := _block_absorbs_ball(collider, collision.get_normal())
 				if bool(entry.get("supernova", false)):
@@ -1803,7 +1807,10 @@ func _draw() -> void:
 
 
 func _draw_fullscreen_background(area: Rect2) -> void:
-	RykoFlatSpaceUi.draw_nebula(self, area, selected_background)
+	if bool(get("title_screen_open")):
+		RykoFlatSpaceUi.draw_title_scene(self, area)
+	else:
+		RykoFlatSpaceUi.draw_nebula(self, area, selected_background)
 
 
 func _draw_texture_cover(texture: Texture2D, area: Rect2, tint: Color) -> void:
@@ -1816,10 +1823,33 @@ func _draw_texture_cover(texture: Texture2D, area: Rect2, tint: Color) -> void:
 	draw_texture_rect_region(texture, area, Rect2(source_position, source_size), tint)
 
 
+func _note_wall_bounce(point: Vector2, normal: Vector2) -> void:
+	var side := ""
+	if absf(normal.x) >= absf(normal.y):
+		side = "left" if normal.x > 0.0 else "right"
+	elif normal.y > 0.0:
+		side = "top"
+	if side.is_empty():
+		return
+	wall_bounce_flashes.append({"side": side, "point": point, "age": 0.0})
+	if wall_bounce_flashes.size() > 8:
+		wall_bounce_flashes.pop_front()
+
+
+func _update_wall_bounce_flashes(delta: float) -> void:
+	if wall_bounce_flashes.is_empty():
+		return
+	var remaining: Array[Dictionary] = []
+	for flash in wall_bounce_flashes:
+		flash["age"] = float(flash.get("age", 0.0)) + delta
+		if float(flash["age"]) < 0.28:
+			remaining.append(flash)
+	wall_bounce_flashes = remaining
+
+
 func _draw_playfield() -> void:
-	# Collision walls stay on the original board edges. The Flat Space chrome
-	# leaves those edges visually open so blocks and powers remain the focus.
-	pass
+	# Visual rails sit on the existing collision edges. Physics stays unchanged.
+	RykoFlatSpaceUi.draw_arena(self, BOARD_LEFT, BOARD_RIGHT, BOARD_TOP, LAUNCH_LINE_Y, wall_bounce_flashes)
 
 
 func _draw_paper_texture(area: Rect2, color: Color, sample_count: int) -> void:
@@ -2059,13 +2089,8 @@ func _draw_signal_details() -> void:
 
 
 func _draw_launch_line() -> void:
-	draw_line(
-		Vector2(BOARD_LEFT, LAUNCH_LINE_Y),
-		Vector2(BOARD_RIGHT, LAUNCH_LINE_Y),
-		Color(RykoFlatSpaceUi.CREAM, 0.16),
-		2.0,
-		true
-	)
+	# The danger line is part of the arena frame drawn by _draw_playfield().
+	pass
 
 
 func _draw_blocks() -> void:
@@ -2191,7 +2216,8 @@ func _draw_panel_frame(rect: Rect2, fill: Color, border: Color, width: float) ->
 
 
 func _draw_footer() -> void:
-	_draw_flat_recall_button()
+	var deck := Rect2(12.0, 1138.0, 696.0, 112.0)
+	RykoFlatSpaceUi.draw_footer_deck(self, UI_FONT, deck, launcher.x, _recall_button_rect(), state == TurnState.FIRING)
 
 
 func _draw_footer_menu_control() -> void:
