@@ -5,6 +5,10 @@ on:
     branches:
       - develop
       - "feature/**"
+      - "cursor/**"
+  pull_request:
+    branches:
+      - develop
   workflow_dispatch:
 
 permissions:
@@ -48,20 +52,13 @@ jobs:
           grep -Fq 'test -s "$site/assets/ui/mission_block/rama (3).png"' .github/workflows/level-editor-pages.yml
           echo "Mission Core Pages asset contract verified: $mission_frame"
 
-      - name: Verify final header assets
+      - name: Verify Flat Space UI assets
         shell: bash
         run: |
           set -euo pipefail
 
-          board="assets/ui/finalboard.png"
           font="assets/fonts/Oxanium-VariableFont_wght.ttf"
-
-          test -s "$board"
-          png_magic="$(od -An -tx1 -N8 "$board" | tr -d ' \n')"
-          if [ "$png_magic" != "89504e470d0a1a0a" ]; then
-            echo "$board is not a valid PNG. Magic: $png_magic"
-            exit 1
-          fi
+          ui_script="scripts/flat_space_ui.gd"
 
           test -s "$font"
           font_magic="$(od -An -tx1 -N4 "$font" | tr -d ' \n')"
@@ -73,8 +70,14 @@ jobs:
               ;;
           esac
 
-          echo "Verified finalboard.png ($(wc -c < "$board") bytes)"
+          test -s "$ui_script"
+          if grep -R --include='*.gd' -nE 'finalboard\.png|board\.png|score\.png|round\.png|bals\.png|recall_knob_2d\.png|menu_speaker_2d\.png|radio_waveboard_2d\.png|retro_cannon\.png' scripts scenes; then
+            echo "Heavy UI PNG references are still present."
+            exit 1
+          fi
+
           echo "Verified Oxanium font ($(wc -c < "$font") bytes)"
+          echo "Verified procedural Flat Space UI script"
 
       - name: Set up Java 17
         uses: actions/setup-java@v5

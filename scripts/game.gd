@@ -1,26 +1,13 @@
 extends "res://scripts/main.gd"
 
-# Final header follows the same asset pattern as the footer: one normal PNG
-# preloaded by Godot, with only the changing values rendered on top.
-const HEADER_TEXTURE: Texture2D = preload("res://assets/ui/finalboard.png")
 const HEADER_FONT: Font = preload("res://assets/fonts/Oxanium-VariableFont_wght.ttf")
-
-# finalboard.png is exactly 3:1 (2172x724), so 720x240 fills the logical phone
-# width without stretching the artwork in either direction.
-const HEADER_HEIGHT := 240.0
+const HEADER_HEIGHT := 112.0
 const HEADER_RECT := Rect2(0.0, 0.0, W, HEADER_HEIGHT)
 
-# Value windows mapped directly from the blank display areas in finalboard.png.
-# Text is centered inside these rectangles at its natural width; it is never
-# horizontally stretched. Font size only decreases when the value stops fitting.
-const ROUND_VALUE_RECT := Rect2(44.0, 129.0, 86.0, 36.0)
-const SCORE_VALUE_RECT := Rect2(204.0, 126.0, 258.0, 49.0)
-const BALLS_VALUE_RECT := Rect2(641.0, 135.0, 34.0, 34.0)
-
-const FOOTER_HEIGHT := 152.0
-const FOOTER_Y := 1110.0
+const FOOTER_HEIGHT := 128.0
+const FOOTER_Y := 1134.0
 const FOOTER_CONTROL_SIZE := 108.0
-const FOOTER_CONTROL_CENTER_Y := 1175.0
+const FOOTER_CONTROL_CENTER_Y := 1198.0
 const FOOTER_SIDE_SCOPE_GAP := 116.0
 
 # Gameplay music stays deliberately below the ball/block SFX. Two players are
@@ -39,6 +26,7 @@ const MUSIC_SILENT_DB := -80.0
 const MUSIC_CROSSFADE_SECONDS := 6.0
 
 var score: int = 0
+var best_score: int = 0
 var music_players: Array[AudioStreamPlayer] = []
 var music_order: Array[int] = []
 var music_order_position := 0
@@ -52,6 +40,7 @@ var music_rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	super._ready()
+	_load_best_score()
 	_setup_music_playlist()
 
 
@@ -202,18 +191,47 @@ func _hit_block(body: StaticBody2D) -> void:
 	if destroys_block:
 		# Simple MVP score: blocks destroyed × current round × 10.
 		score += turn * 10
+		_store_best_score()
+
+
+func _load_best_score() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		best_score = 0
+		return
+	best_score = maxi(0, int(config.get_value("progress", "best_score", 0)))
+
+
+func _save_settings() -> void:
+	super._save_settings()
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value("progress", "best_score", best_score)
+	config.save(SETTINGS_PATH)
+
+
+func _store_best_score() -> void:
+	if score <= best_score:
+		return
+	best_score = score
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value("visual", "background", selected_background)
+	config.set_value("audio", "ball_sound", selected_ball_sound)
+	config.set_value("gameplay", "ball_speed", selected_ball_speed)
+	config.set_value("progress", "best_score", best_score)
+	config.save(SETTINGS_PATH)
 
 
 func _draw_header() -> void:
-	draw_texture_rect(HEADER_TEXTURE, HEADER_RECT, false)
-
-	var round_text := str(turn)
-	var score_text := _format_score(score)
-	var balls_text := str(ball_count)
-
-	_draw_header_value(round_text, ROUND_VALUE_RECT, 29, 19, CREAM)
-	_draw_header_value(score_text, SCORE_VALUE_RECT, 34, 20, AQUA)
-	_draw_header_value(balls_text, BALLS_VALUE_RECT, 27, 17, CREAM)
+	RykoFlatSpaceUi.draw_label(self, HEADER_FONT, "SCORE", Vector2(86.0, 28.0), 13, Color(RykoFlatSpaceUi.MUTED, 0.95))
+	RykoFlatSpaceUi.draw_label(self, HEADER_FONT, _format_score(score), Vector2(86.0, 62.0), 30, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(246.0, 28.0, 228.0, 52.0), RykoFlatSpaceUi.PANEL, 26.0)
+	RykoFlatSpaceUi.draw_label(self, HEADER_FONT, "ROUND %d" % turn, Vector2(W * 0.5, 54.0), 22, RykoFlatSpaceUi.CREAM)
+	draw_circle(Vector2(548.0, 54.0), 8.0, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(self, HEADER_FONT, "x%d" % ball_count, Vector2(592.0, 54.0), 22, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_round_rect(self, _menu_button_rect(), RykoFlatSpaceUi.PAUSE, 16.0)
+	RykoFlatSpaceUi.draw_pause_icon(self, _menu_button_rect().get_center(), RykoFlatSpaceUi.CREAM)
 
 
 func _draw_header_value(
@@ -269,19 +287,15 @@ func _footer_rect() -> Rect2:
 
 
 func _draw_footer() -> void:
-	_draw_radio_console(_footer_rect())
+	_draw_flat_recall_button()
 
 
 func _menu_button_rect() -> Rect2:
-	var footer := _footer_rect()
-	var center := Vector2(footer.position.x + 61.0, FOOTER_CONTROL_CENTER_Y)
-	return Rect2(center - Vector2(58.0, 67.0), Vector2(116.0, 134.0))
+	return Rect2(Vector2(644.0, 28.0), Vector2(52.0, 52.0))
 
 
 func _recall_button_rect() -> Rect2:
-	var footer := _footer_rect()
-	var center := Vector2(footer.end.x - 61.0, FOOTER_CONTROL_CENTER_Y)
-	return Rect2(center - Vector2(58.0, 67.0), Vector2(116.0, 134.0))
+	return Rect2(Vector2(468.0, 1168.0), Vector2(220.0, 64.0))
 
 
 func _radio_scope_outer_rect() -> Rect2:
@@ -309,58 +323,8 @@ func _radio_speed_interaction_rect() -> Rect2:
 	return _radio_scope_outer_rect().grow(-4.0)
 
 
-func _draw_radio_console(rect: Rect2) -> void:
-	# Keep the established recycled-space-junk faceplate, but let it touch both
-	# phone edges and dedicate the freed RADIO title area to the oscilloscope.
-	_draw_rounded_panel(Rect2(rect.position + Vector2(0.0, 5.0), rect.size), Color(PAPER_SHADOW, 0.90), Color(PAPER_SHADOW, 0.90), 0.0, 8.0)
-	_draw_rounded_panel(rect, Color(PANEL, 1.0), Color(CREAM, 0.82), 3.0, 8.0)
-	_draw_rounded_panel(rect.grow(-7.0), Color(PANEL, 1.0), Color(AMBER, 0.26), 1.0, 5.0)
-	for screw in [
-		rect.position + Vector2(13.0, 13.0),
-		Vector2(rect.end.x - 13.0, rect.position.y + 13.0),
-		Vector2(rect.position.x + 13.0, rect.end.y - 13.0),
-		rect.end - Vector2(13.0, 13.0)
-	]:
-		_draw_machine_screw(screw, 6.0)
-
-	var menu_center := Vector2(rect.position.x + 61.0, FOOTER_CONTROL_CENTER_Y)
-	var recall_center := Vector2(rect.end.x - 61.0, FOOTER_CONTROL_CENTER_Y)
-	_draw_footer_menu_asset(menu_center)
-
-	var scope_outer := _radio_scope_outer_rect()
-	draw_texture_rect_region(RADIO_WAVEBOARD_TEXTURE, scope_outer, RADIO_WAVEBOARD_SOURCE_RECT)
-	var wave_rect := _radio_speed_track_rect()
-	_draw_radio_waveform(wave_rect)
-
-	# Remove raster graduations from the source artwork and redraw only the five
-	# real speed stops. The mask is derived from the enlarged glass, not fixed px.
-	var scale_mask := Rect2(
-		Vector2(scope_outer.position.x + 8.0, wave_rect.end.y + 2.0),
-		Vector2(scope_outer.size.x - 16.0, scope_outer.end.y - wave_rect.end.y - 7.0)
-	)
-	draw_rect(scale_mask, Color("#06191d", 0.94), true)
-	_draw_radio_speed_control(scope_outer, wave_rect)
-	_draw_footer_recall_asset(recall_center)
-
-
-func _draw_footer_menu_asset(center: Vector2) -> void:
-	var asset_rect := Rect2(
-		center - Vector2(FOOTER_CONTROL_SIZE, FOOTER_CONTROL_SIZE) * 0.5,
-		Vector2(FOOTER_CONTROL_SIZE, FOOTER_CONTROL_SIZE)
-	)
-	draw_texture_rect(MENU_SPEAKER_TEXTURE, asset_rect, false)
-	_draw_centered_label("MENU", Vector2(center.x, center.y + 58.0), 12, Color(CREAM, 0.92))
-
-
-func _draw_footer_recall_asset(center: Vector2) -> void:
-	var enabled := state == TurnState.FIRING
-	var asset_rect := Rect2(
-		center - Vector2(FOOTER_CONTROL_SIZE, FOOTER_CONTROL_SIZE) * 0.5,
-		Vector2(FOOTER_CONTROL_SIZE, FOOTER_CONTROL_SIZE)
-	)
-	var tint := Color.WHITE if enabled else Color(0.72, 0.76, 0.74, 0.58)
-	draw_texture_rect(RECALL_KNOB_TEXTURE, asset_rect, false, tint)
-	_draw_centered_label("RECALL", Vector2(center.x, center.y + 58.0), 12, Color(CREAM, 0.92 if enabled else 0.46))
+func _draw_radio_console(_rect: Rect2) -> void:
+	_draw_flat_recall_button()
 
 
 func _format_score(value: int) -> String:

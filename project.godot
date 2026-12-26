@@ -8,7 +8,7 @@ config_version=5
 config/name="RYKO"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4")
-boot_splash/bg_color=Color(0.035, 0.071, 0.075, 1)
+boot_splash/bg_color=Color(0.086, 0.082, 0.200, 1)
 boot_splash/show_image=false
 
 [display]

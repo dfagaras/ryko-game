@@ -20,20 +20,24 @@ var authored_result := ""
 var authored_level_files: Array[String] = []
 
 
+func _should_open_title_screen() -> bool:
+	return false
+
+
 func _settings_backgrounds_rect() -> Rect2:
-	return Rect2(145.0, 475.0, 430.0, 68.0)
+	return Rect2(145.0, 400.0, 430.0, 68.0)
 
 
 func _settings_ball_sounds_rect() -> Rect2:
-	return Rect2(145.0, 558.0, 430.0, 68.0)
+	return Rect2(145.0, 484.0, 430.0, 68.0)
 
 
 func _settings_levels_rect() -> Rect2:
-	return Rect2(145.0, 641.0, 430.0, 68.0)
+	return Rect2(145.0, 652.0, 430.0, 68.0)
 
 
 func _settings_back_rect() -> Rect2:
-	return Rect2(235.0, 744.0, 250.0, 64.0)
+	return Rect2(235.0, 820.0, 250.0, 64.0)
 
 
 func _levels_back_rect() -> Rect2:
@@ -41,14 +45,13 @@ func _levels_back_rect() -> Rect2:
 
 
 func _draw_settings_popup() -> void:
-	_draw_rounded_panel(SETTINGS_POPUP_RECT, Color(PANEL, 0.99), Color(CREAM, 0.82), 3.0, 18.0)
-	_draw_rounded_panel(SETTINGS_POPUP_RECT.grow(-8.0), Color(PANEL, 0.99), Color(AMBER, 0.26), 1.0, 14.0)
-	_draw_centered_label("SETTINGS", Vector2(W * 0.5, 405.0), 27, CREAM)
-	_draw_centered_label("MISSION CONTROL", Vector2(W * 0.5, 440.0), 12, Color(AQUA, 0.82))
-	_draw_menu_action_button(_settings_backgrounds_rect(), "BACKGROUNDS", PHASE_BLUE)
-	_draw_menu_action_button(_settings_ball_sounds_rect(), "BALL SOUNDS", AMBER)
-	_draw_menu_action_button(_settings_levels_rect(), "LEVELS", CORAL)
-	_draw_menu_action_button(_settings_back_rect(), "BACK", AQUA)
+	RykoFlatSpaceUi.draw_round_rect(self, SETTINGS_POPUP_RECT, Color(RykoFlatSpaceUi.PANEL, 0.98), 32.0)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "SETTINGS", Vector2(W * 0.5, 310.0), 30, RykoFlatSpaceUi.CREAM)
+	_draw_menu_action_button(_settings_backgrounds_rect(), "BACKGROUNDS", RykoFlatSpaceUi.PANEL_SOFT)
+	_draw_menu_action_button(_settings_ball_sounds_rect(), "BALL SOUNDS", RykoFlatSpaceUi.PANEL_SOFT)
+	_draw_menu_action_button(_settings_speed_rect(), "SPEED  %s" % BALL_SPEED_LABELS[selected_ball_speed], RykoFlatSpaceUi.PANEL_SOFT)
+	_draw_menu_action_button(_settings_levels_rect(), "LEVELS", RykoFlatSpaceUi.CORAL)
+	_draw_menu_action_button(_settings_back_rect(), "BACK", RykoFlatSpaceUi.INDIGO)
 
 
 func _draw_menu_overlay() -> void:
@@ -60,10 +63,8 @@ func _draw_menu_overlay() -> void:
 
 func _draw_levels_popup() -> void:
 	_refresh_level_catalog()
-	_draw_rounded_panel(LEVELS_PANEL_RECT, Color(PANEL, 0.99), Color(CREAM, 0.82), 3.0, 18.0)
-	_draw_rounded_panel(LEVELS_PANEL_RECT.grow(-8.0), Color(PANEL, 0.99), Color(AQUA, 0.24), 1.0, 14.0)
-	_draw_centered_label("LEVELS", Vector2(W * 0.5, 345.0), 27, CREAM)
-	_draw_centered_label("TEST LAUNCHER // JSON", Vector2(W * 0.5, 380.0), 12, Color(AQUA, 0.82))
+	RykoFlatSpaceUi.draw_round_rect(self, LEVELS_PANEL_RECT, Color(RykoFlatSpaceUi.PANEL, 0.98), 28.0)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "MISSIONS", Vector2(W * 0.5, 345.0), 27, RykoFlatSpaceUi.CREAM)
 
 	if authored_level_files.is_empty():
 		_draw_centered_label("NO JSON LEVELS IN /levels YET", Vector2(W * 0.5, 510.0), 14, Color(CREAM, 0.68))
@@ -74,8 +75,14 @@ func _draw_levels_popup() -> void:
 			var rect := _level_option_rect(index)
 			var filename := authored_level_files[index]
 			var selected := authored_mode and authored_level_path == LEVELS_DIR.path_join(filename)
-			draw_rect(rect, Color(PLAYFIELD_BG, 0.98), true)
-			draw_rect(rect, AQUA if selected else Color(CREAM, 0.34), false, 3.0 if selected else 1.5, true)
+			RykoFlatSpaceUi.draw_round_rect_border(
+				self,
+				rect,
+				RykoFlatSpaceUi.PANEL_SOFT,
+				RykoFlatSpaceUi.GOLD if selected else Color(RykoFlatSpaceUi.CREAM, 0.18),
+				16.0,
+				3.0 if selected else 1.5
+			)
 			_draw_centered_label(_level_display_name(filename), rect.get_center(), 14, CREAM)
 			if selected:
 				_draw_centered_label("ACTIVE", Vector2(rect.end.x - 42.0, rect.get_center().y), 9, AQUA)
@@ -102,6 +109,10 @@ func _refresh_level_catalog() -> void:
 
 
 func _handle_menu_press(pointer: Vector2) -> void:
+	if menu_page == 4 and _settings_speed_rect().has_point(pointer):
+		_select_ball_speed((selected_ball_speed + 1) % BALL_SPEED_MULTIPLIERS.size(), true)
+		queue_redraw()
+		return
 	if menu_page == 4 and _settings_levels_rect().has_point(pointer):
 		menu_page = LEVELS_MENU_PAGE
 		queue_redraw()
@@ -783,9 +794,9 @@ func _draw_game_over() -> void:
 		super._draw_game_over()
 		return
 	var won := authored_result == "won"
-	var accent := AQUA if won else CORAL
-	draw_rect(Rect2(Vector2(0, 360), Vector2(W, 360)), Color(0.02, 0.07, 0.08, 0.94), true)
-	draw_string(fallback_font, Vector2(0, 465), "LEVEL CLEARED" if won else "LEVEL FAILED", HORIZONTAL_ALIGNMENT_CENTER, W, 44, accent)
-	draw_string(fallback_font, Vector2(0, 525), String(authored_level.get("name", authored_level_path.get_file())), HORIZONTAL_ALIGNMENT_CENTER, W, 22, CREAM)
-	draw_string(fallback_font, Vector2(0, 575), "%d SHOTS" % authored_completed_moves, HORIZONTAL_ALIGNMENT_CENTER, W, 18, Color(CREAM, 0.78))
-	draw_string(fallback_font, Vector2(0, 630), "TAP TO RESTART", HORIZONTAL_ALIGNMENT_CENTER, W, 18, AQUA)
+	var accent := RykoFlatSpaceUi.GOLD if won else RykoFlatSpaceUi.CORAL
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(70.0, 400.0, 580.0, 300.0), Color(RykoFlatSpaceUi.PANEL, 0.96), 28.0)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "LEVEL CLEARED" if won else "LEVEL FAILED", Vector2(W * 0.5, 470.0), 32, accent)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, String(authored_level.get("name", authored_level_path.get_file())), Vector2(W * 0.5, 525.0), 20, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "%d SHOTS" % authored_completed_moves, Vector2(W * 0.5, 570.0), 16, RykoFlatSpaceUi.MUTED)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "TAP TO RESTART", Vector2(W * 0.5, 630.0), 18, RykoFlatSpaceUi.GOLD)

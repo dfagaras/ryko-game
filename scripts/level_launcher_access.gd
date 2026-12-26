@@ -10,20 +10,18 @@ const BACKGROUND_MUSIC_KEY := "ryko/background_music_enabled"
 const MUSIC_BUS_NAME := "RYKO_MUSIC"
 const W := 720.0
 
-const PANEL := Color("#0c2025")
-const PLAYFIELD_BG := Color("#10262b")
-const CREAM := Color("#f2e3bb")
-const AQUA := Color("#55b8b1")
-const CORAL := Color("#e96b5f")
-const AMBER := Color("#e7ae43")
-const MUTED := Color("#6e8584")
+const PANEL := Color("#24224A")
+const PLAYFIELD_BG := Color("#2F2C5C")
+const CREAM := Color("#F6F0E4")
+const AQUA := Color("#3EC6C0")
+const CORAL := Color("#FF6F6A")
+const AMBER := Color("#F0C14B")
+const MUTED := Color("#B7B1D4")
 
-# Keep the extra Settings controls in the free space between BALL SOUNDS and BACK.
-# They are intentionally compact so the established Settings panel does not need
-# to be resized and the existing Infinity menu remains untouched.
-const MUSIC_BUTTON_RECT := Rect2(145.0, 688.0, 205.0, 36.0)
-const LEVELS_BUTTON_RECT := Rect2(370.0, 688.0, 205.0, 36.0)
-const LEVELS_PANEL_RECT := Rect2(80.0, 300.0, 560.0, 650.0)
+# Keep the extra Settings controls in the free space between SPEED and BACK.
+const MUSIC_BUTTON_RECT := Rect2(145.0, 736.0, 205.0, 52.0)
+const LEVELS_BUTTON_RECT := Rect2(370.0, 736.0, 205.0, 52.0)
+const LEVELS_PANEL_RECT := Rect2(70.0, 250.0, 580.0, 720.0)
 const LEVELS_BACK_RECT := Rect2(235.0, 855.0, 250.0, 64.0)
 const LEVEL_OPTION_HEIGHT := 50.0
 const LEVEL_OPTION_GAP := 8.0
@@ -136,8 +134,15 @@ func _input(event: InputEvent) -> void:
 
 	if LEVELS_BACK_RECT.has_point(pointer):
 		overlay_open = false
+		if bool(game.get("opened_missions_from_title")):
+			game.set("opened_missions_from_title", false)
+			game.set("title_screen_open", true)
+			game.set("title_settings_open", false)
+			game.set("menu_open", false)
+			game.set("menu_page", 0)
 		get_viewport().set_input_as_handled()
 		queue_redraw()
+		game.queue_redraw()
 		return
 
 	# While the launcher is open, don't let the Settings page underneath react.
@@ -240,11 +245,8 @@ func _level_display_name(path: String) -> String:
 
 
 func _draw_levels_overlay() -> void:
-	draw_rect(LEVELS_PANEL_RECT, Color(PANEL, 0.995), true)
-	draw_rect(LEVELS_PANEL_RECT, Color(CREAM, 0.82), false, 3.0, true)
-	draw_rect(LEVELS_PANEL_RECT.grow(-8.0), Color(AQUA, 0.24), false, 1.0, true)
-	_draw_centered("LEVELS", Vector2(W * 0.5, 345.0), 27, CREAM)
-	_draw_centered("BUILT-IN + LOCAL JSON", Vector2(W * 0.5, 380.0), 12, Color(AQUA, 0.82))
+	RykoFlatSpaceUi.draw_round_rect(self, LEVELS_PANEL_RECT, Color(PANEL, 0.98), 28.0)
+	_draw_centered("MISSIONS", Vector2(W * 0.5, 310.0), 27, CREAM)
 
 	if level_files.is_empty():
 		_draw_centered("NO JSON LEVELS YET", Vector2(W * 0.5, 510.0), 14, Color(CREAM, 0.68))
@@ -256,8 +258,14 @@ func _draw_levels_overlay() -> void:
 			var rect := _level_option_rect(slot)
 			var path := level_files[page_start + slot]
 			var local_level := path.begins_with("user://")
-			draw_rect(rect, Color(PLAYFIELD_BG, 0.98), true)
-			draw_rect(rect, AQUA if local_level else Color(CREAM, 0.34), false, 2.5 if local_level else 1.5, true)
+			RykoFlatSpaceUi.draw_round_rect_border(
+				self,
+				rect,
+				PLAYFIELD_BG,
+				AQUA if local_level else Color(CREAM, 0.22),
+				14.0,
+				2.5 if local_level else 1.5
+			)
 			_draw_centered(_level_display_name(path), rect.get_center(), 14, CREAM)
 			if local_level:
 				_draw_centered("LOCAL", Vector2(rect.end.x - 42.0, rect.get_center().y), 8, AQUA)
@@ -268,7 +276,8 @@ func _draw_levels_overlay() -> void:
 
 	if _page_count() > 1:
 		_draw_action_button(LEVELS_PREV_RECT, "PREV", AQUA if level_page > 0 else MUTED)
-		_draw_action_button(LEVELS_PAGE_RECT, "%d / %d" % [level_page + 1, _page_count()], CREAM)
+		RykoFlatSpaceUi.draw_round_rect(self, LEVELS_PAGE_RECT, PLAYFIELD_BG, 18.0)
+		_draw_centered("%d / %d" % [level_page + 1, _page_count()], LEVELS_PAGE_RECT.get_center(), 16, CREAM)
 		_draw_action_button(LEVELS_NEXT_RECT, "NEXT", AQUA if level_page < _page_count() - 1 else MUTED)
 
 	_draw_action_button(LEVELS_BACK_RECT, "BACK", AQUA)
@@ -395,9 +404,8 @@ func _sanitize_level_id(value: String) -> String:
 
 
 func _draw_action_button(rect: Rect2, label: String, accent: Color) -> void:
-	draw_rect(rect, Color(PLAYFIELD_BG, 0.98), true)
-	draw_rect(rect, accent, false, 3.0, true)
-	_draw_centered(label, rect.get_center(), 17, CREAM)
+	RykoFlatSpaceUi.draw_round_rect(self, rect, Color(accent, 0.92), minf(22.0, rect.size.y * 0.42))
+	_draw_centered(label, rect.get_center(), 16, CREAM if accent != AMBER else Color("#161533"))
 
 
 func _draw_centered(text: String, center: Vector2, font_size: int, color: Color) -> void:

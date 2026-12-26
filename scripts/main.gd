@@ -86,15 +86,15 @@ const BALL_SOUND_NAMES := [
 	"MOON DUST"
 ]
 const BACKGROUND_NAMES := [
-	"STAR CHART",
-	"MISSION LOG",
-	"COSMIC BLUEPRINT",
-	"ALIEN DOODLES",
-	"PAPER NEBULA",
-	"SIGNAL NAVIGATION",
-	"NEUTRAL PAPER"
+	"FLAT SPACE",
+	"DEEP INDIGO",
+	"VIOLET DUSK",
+	"QUIET NEBULA",
+	"NIGHT ORBIT",
+	"SOFT COSMOS",
+	"STARFIELD"
 ]
-const BACKGROUND_DISPLAY_ORDER := [6, 0, 1, 2, 3, 4, 5]
+const BACKGROUND_DISPLAY_ORDER := [0, 1, 2, 3, 4, 5, 6]
 
 const BG := Color("#071419")
 const PLAYFIELD_BG := Color("#10262b")
@@ -128,22 +128,7 @@ const ICON_POWER_PLUS_ONE: Texture2D = preload("res://assets/icons/power_plus_on
 const ICON_POWER_ION: Texture2D = preload("res://assets/icons/power_ion.png")
 const ICON_POWER_GHOST: Texture2D = preload("res://assets/icons/power_ghost.png")
 const ICON_POWER_SUPERNOVA: Texture2D = preload("res://assets/icons/power_supernova.png")
-const LAUNCHER_TEXTURE: Texture2D = preload("res://assets/launcher/retro_cannon.png")
-const MENU_SPEAKER_TEXTURE: Texture2D = preload("res://assets/ui/menu_speaker_2d.png")
-const RECALL_KNOB_TEXTURE: Texture2D = preload("res://assets/ui/recall_knob_2d.png")
-const RADIO_WAVEBOARD_TEXTURE: Texture2D = preload("res://assets/ui/radio_waveboard_2d.png")
-# The generated texture includes transparent presentation padding. Rendering
-# only the actual faceplate keeps the approved radio footprint unchanged while
-# allowing the oscilloscope to use the full rectangle allocated by the UI.
-const RADIO_WAVEBOARD_SOURCE_RECT := Rect2(25.0, 102.0, 993.0, 289.0)
-const BACKGROUND_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/backgrounds/star_chart.jpg"),
-	preload("res://assets/backgrounds/mission_log.jpg"),
-	preload("res://assets/backgrounds/cosmic_blueprint.jpg"),
-	preload("res://assets/backgrounds/alien_doodles.jpg"),
-	preload("res://assets/backgrounds/paper_nebula.jpg"),
-	preload("res://assets/backgrounds/signal_navigation.jpg")
-]
+const UI_FONT: Font = preload("res://assets/fonts/Oxanium-VariableFont_wght.ttf")
 
 @export var fixed_generation_seed: int = 0
 
@@ -274,6 +259,10 @@ func _screen_to_board(pointer: Vector2) -> Vector2:
 
 func _screen_to_footer(pointer: Vector2) -> Vector2:
 	return pointer - Vector2(layout_content_x, layout_footer_y_offset)
+
+
+func _screen_to_header(pointer: Vector2) -> Vector2:
+	return pointer - Vector2(layout_content_x, layout_header_y_offset)
 
 
 func _screen_to_menu(pointer: Vector2) -> Vector2:
@@ -493,6 +482,7 @@ func _load_settings() -> void:
 
 func _save_settings() -> void:
 	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
 	config.set_value("visual", "background", selected_background)
 	config.set_value("audio", "ball_sound", selected_ball_sound)
 	config.set_value("gameplay", "ball_speed", selected_ball_speed)
@@ -891,7 +881,7 @@ func _orient_triangle_points(points: PackedVector2Array, orientation: String) ->
 
 
 func _menu_button_rect() -> Rect2:
-	return Rect2(Vector2(34.0, 1120.0), Vector2(112.0, 132.0))
+	return Rect2(Vector2(644.0, 34.0), Vector2(52.0, 52.0))
 
 
 func _radio_scope_outer_rect() -> Rect2:
@@ -979,37 +969,8 @@ func _finish_speed_needle_drag() -> void:
 	queue_redraw()
 
 
-func _handle_speed_needle_input(event: InputEvent) -> bool:
-	if event is InputEventScreenTouch:
-		var pointer := _screen_to_footer(event.position)
-		if event.pressed and _radio_speed_interaction_rect().has_point(pointer):
-			is_dragging_speed_needle = true
-			_update_speed_needle_drag(pointer)
-			queue_redraw()
-			return true
-		if not event.pressed and is_dragging_speed_needle:
-			_update_speed_needle_drag(pointer)
-			_finish_speed_needle_drag()
-			return true
-	elif event is InputEventScreenDrag and is_dragging_speed_needle:
-		_update_speed_needle_drag(_screen_to_footer(event.position))
-		queue_redraw()
-		return true
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		var pointer := _screen_to_footer(event.position)
-		if event.pressed and _radio_speed_interaction_rect().has_point(pointer):
-			is_dragging_speed_needle = true
-			_update_speed_needle_drag(pointer)
-			queue_redraw()
-			return true
-		if not event.pressed and is_dragging_speed_needle:
-			_update_speed_needle_drag(pointer)
-			_finish_speed_needle_drag()
-			return true
-	elif event is InputEventMouseMotion and is_dragging_speed_needle:
-		_update_speed_needle_drag(_screen_to_footer(event.position))
-		queue_redraw()
-		return true
+func _handle_speed_needle_input(_event: InputEvent) -> bool:
+	# Ball speed now lives in Settings so the Flat Space footer stays clear.
 	return false
 
 
@@ -1078,7 +1039,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _handle_speed_needle_input(event):
 		return
 
-	if pressed_position.x >= 0.0 and _menu_button_rect().has_point(_screen_to_footer(pressed_position)):
+	if pressed_position.x >= 0.0 and _menu_button_rect().has_point(_screen_to_header(pressed_position)):
 		_open_menu()
 		return
 
@@ -1178,7 +1139,7 @@ func _launch_volley() -> void:
 
 
 func _recall_button_rect() -> Rect2:
-	return Rect2(Vector2(574.0, 1120.0), Vector2(112.0, 132.0))
+	return Rect2(Vector2(468.0, 1168.0), Vector2(220.0, 64.0))
 
 
 func _recall_volley() -> void:
@@ -1835,20 +1796,14 @@ func _draw() -> void:
 		_draw_game_over()
 	if menu_open:
 		_set_draw_offset(Vector2.ZERO)
-		draw_rect(full_area, Color(BG, 0.965), true)
+		draw_rect(full_area, Color(RykoFlatSpaceUi.BG, 0.78), true)
 		_set_draw_offset(Vector2(layout_content_x, layout_menu_y_offset))
 		_draw_menu_overlay()
 	_set_draw_offset(Vector2.ZERO)
 
 
 func _draw_fullscreen_background(area: Rect2) -> void:
-	draw_rect(area, BG, true)
-	_draw_paper_texture(area, Color(PAPER_FIBER, 0.055), maxi(96, int(area.size.y / 10.0)))
-	if selected_background < 0 or selected_background >= BACKGROUND_TEXTURES.size():
-		return
-	var texture_alpha := 0.82 if selected_background != 4 else 0.70
-	_draw_texture_cover(BACKGROUND_TEXTURES[selected_background], area, Color(1.0, 1.0, 1.0, texture_alpha))
-	draw_rect(area, Color(BG, 0.10 if selected_background != 4 else 0.16), true)
+	RykoFlatSpaceUi.draw_nebula(self, area, selected_background)
 
 
 func _draw_texture_cover(texture: Texture2D, area: Rect2, tint: Color) -> void:
@@ -1862,23 +1817,9 @@ func _draw_texture_cover(texture: Texture2D, area: Rect2, tint: Color) -> void:
 
 
 func _draw_playfield() -> void:
-	var playfield_bottom := LAUNCH_LINE_Y
-	var playfield_rect := Rect2(
-		Vector2(BOARD_LEFT, BOARD_TOP),
-		Vector2(BOARD_RIGHT - BOARD_LEFT, playfield_bottom - BOARD_TOP)
-	)
-	draw_rect(playfield_rect, Color(PLAYFIELD_BG, 0.28), true)
-	_draw_paper_texture(playfield_rect, Color(PAPER_FIBER, 0.07), 72)
-	var wall_color := Color(CREAM, 0.78)
-	draw_line(Vector2(BOARD_LEFT, BOARD_TOP), Vector2(BOARD_LEFT, playfield_bottom), Color(PAPER_SHADOW, 0.72), 8.0, true)
-	draw_line(Vector2(BOARD_RIGHT, BOARD_TOP), Vector2(BOARD_RIGHT, playfield_bottom), Color(PAPER_SHADOW, 0.72), 8.0, true)
-	draw_line(Vector2(BOARD_LEFT, BOARD_TOP), Vector2(BOARD_RIGHT, BOARD_TOP), Color(PAPER_SHADOW, 0.72), 8.0, true)
-	draw_line(Vector2(BOARD_LEFT, BOARD_TOP), Vector2(BOARD_LEFT, playfield_bottom), wall_color, 3.0, true)
-	draw_line(Vector2(BOARD_RIGHT, BOARD_TOP), Vector2(BOARD_RIGHT, playfield_bottom), wall_color, 3.0, true)
-	draw_line(Vector2(BOARD_LEFT, BOARD_TOP), Vector2(BOARD_RIGHT, BOARD_TOP), wall_color, 3.0, true)
-	# Close the game page visually at the launch line. The footer is a separate
-	# physical radio console and does not change any gameplay coordinates.
-	draw_line(Vector2(BOARD_LEFT, playfield_bottom), Vector2(BOARD_RIGHT, playfield_bottom), Color(PAPER_SHADOW, 0.72), 8.0, true)
+	# Collision walls stay on the original board edges. The Flat Space chrome
+	# leaves those edges visually open so blocks and powers remain the focus.
+	pass
 
 
 func _draw_paper_texture(area: Rect2, color: Color, sample_count: int) -> void:
@@ -1895,20 +1836,7 @@ func _draw_paper_texture(area: Rect2, color: Color, sample_count: int) -> void:
 
 
 func _draw_selected_background(area: Rect2) -> void:
-	if selected_background < 0 or selected_background >= BACKGROUND_TEXTURES.size():
-		return
-	var texture_alpha := 0.82
-	if selected_background == 4:
-		# The paper nebula is deliberately vivid, so soften it slightly to keep
-		# cream HP labels and the dotted trajectory readable over every cloud.
-		texture_alpha = 0.70
-	draw_texture_rect(
-		BACKGROUND_TEXTURES[selected_background],
-		area,
-		false,
-		Color(1.0, 1.0, 1.0, texture_alpha)
-	)
-	draw_rect(area, Color(BG, 0.10 if selected_background != 4 else 0.16), true)
+	RykoFlatSpaceUi.draw_nebula(self, area, selected_background)
 
 
 func _draw_constellation(points: PackedVector2Array, color: Color) -> void:
@@ -2111,16 +2039,14 @@ func _distance_to_board_edge(origin: Vector2, direction: Vector2) -> float:
 
 
 func _draw_header() -> void:
-	var rect := Rect2(BOARD_LEFT, 18.0, BOARD_RIGHT - BOARD_LEFT, 136.0)
-	_draw_panel_frame(rect, Color(PANEL, 0.985), Color(CREAM, 0.78), 3.0)
-	draw_line(Vector2(rect.position.x + 16.0, 126.0), Vector2(rect.end.x - 16.0, 126.0), Color(MUTED, 0.52), 1.0, true)
-	draw_string(fallback_font, Vector2(48.0, 50.0), "ROUND", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(CREAM, 0.62))
-	_draw_centered_label(str(turn), Vector2(89.0, 88.0), 34, AMBER)
-	_draw_centered_label("RYKO", Vector2(W * 0.5, 51.0), 25, CREAM)
-	_draw_centered_label("ENDLESS // SECTOR %02d" % maxi(1, int(ceil(float(turn) / 10.0))), Vector2(W * 0.5, 87.0), 12, Color(AQUA, 0.88))
-	draw_string(fallback_font, Vector2(W - 132.0, 50.0), "BALLS", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(CREAM, 0.62))
-	_draw_centered_label(str(ball_count), Vector2(W - 86.0, 88.0), 34, CORAL)
-	_draw_centered_label("COSMIC NOTE // %04d" % (run_seed % 10000), Vector2(W * 0.5, 139.0), 10, Color(CREAM, 0.42))
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "SCORE", Vector2(78.0, 36.0), 14, Color(RykoFlatSpaceUi.MUTED, 0.92))
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "0", Vector2(78.0, 68.0), 32, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(250.0, 34.0, 220.0, 52.0), RykoFlatSpaceUi.PANEL, 26.0)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "ROUND %d" % turn, Vector2(W * 0.5, 60.0), 22, RykoFlatSpaceUi.CREAM)
+	draw_circle(Vector2(548.0, 60.0), 8.0, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "x%d" % ball_count, Vector2(590.0, 60.0), 22, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(644.0, 34.0, 52.0, 52.0), RykoFlatSpaceUi.PAUSE, 16.0)
+	RykoFlatSpaceUi.draw_pause_icon(self, Vector2(670.0, 60.0), RykoFlatSpaceUi.CREAM)
 
 
 func _draw_signal_details() -> void:
@@ -2134,17 +2060,10 @@ func _draw_signal_details() -> void:
 
 func _draw_launch_line() -> void:
 	draw_line(
-		Vector2(BOARD_LEFT, LAUNCH_LINE_Y + 3.0),
-		Vector2(BOARD_RIGHT, LAUNCH_LINE_Y + 3.0),
-		Color(PAPER_SHADOW, 0.76),
-		6.0,
-		true
-	)
-	draw_line(
 		Vector2(BOARD_LEFT, LAUNCH_LINE_Y),
 		Vector2(BOARD_RIGHT, LAUNCH_LINE_Y),
-		Color(CREAM, 0.82),
-		3.0,
+		Color(RykoFlatSpaceUi.CREAM, 0.16),
+		2.0,
 		true
 	)
 
@@ -2272,8 +2191,7 @@ func _draw_panel_frame(rect: Rect2, fill: Color, border: Color, width: float) ->
 
 
 func _draw_footer() -> void:
-	var footer := Rect2(BOARD_LEFT, 1110.0, BOARD_RIGHT - BOARD_LEFT, 152.0)
-	_draw_radio_console(footer)
+	_draw_flat_recall_button()
 
 
 func _draw_footer_menu_control() -> void:
@@ -2332,12 +2250,7 @@ func _draw_radio_console(rect: Rect2) -> void:
 	draw_circle(Vector2(rect.get_center().x + 61.0, title_y), 2.2, Color(AMBER, 0.88))
 	draw_line(Vector2(rect.get_center().x + 70.0, title_y), Vector2(rect.get_center().x + 112.0, title_y), Color(CREAM, 0.72), 1.5, true)
 
-	_draw_integrated_menu_speaker(Vector2(rect.position.x + 64.0, rect.position.y + 69.0))
-
-	# Keep the exact existing scope rectangle; the static housing is now the
-	# approved 2D asset while waveform, needle and labels remain interactive.
 	var scope_outer := _radio_scope_outer_rect()
-	draw_texture_rect_region(RADIO_WAVEBOARD_TEXTURE, scope_outer, RADIO_WAVEBOARD_SOURCE_RECT)
 	var wave_rect := _radio_speed_track_rect()
 	_draw_radio_waveform(wave_rect)
 	# Hide the redundant raster graduations so the five functional speed stops
@@ -2348,7 +2261,6 @@ func _draw_radio_console(rect: Rect2) -> void:
 	)
 	draw_rect(scale_mask, Color("#06191d", 0.94), true)
 	_draw_radio_speed_control(scope_outer, wave_rect)
-	_draw_integrated_recall_knob(Vector2(rect.end.x - 64.0, rect.position.y + 69.0))
 
 
 func _draw_rounded_panel(rect: Rect2, fill: Color, border: Color, width: float, radius: float) -> void:
@@ -2369,19 +2281,11 @@ func _draw_machine_screw(center: Vector2, radius: float) -> void:
 
 
 func _draw_integrated_menu_speaker(center: Vector2) -> void:
-	# The detailed housing is a pre-rendered 2D asset; the label and touch area
-	# remain code-driven so the control behaves exactly as before.
-	var asset_rect := Rect2(center - Vector2(50.0, 50.0), Vector2(100.0, 100.0))
-	draw_texture_rect(MENU_SPEAKER_TEXTURE, asset_rect, false)
-	_draw_centered_label("MENU", Vector2(center.x, center.y + 55.0), 11, Color(CREAM, 0.92))
+	RykoFlatSpaceUi.draw_pause_icon(self, center, RykoFlatSpaceUi.CREAM)
 
 
 func _draw_integrated_recall_knob(center: Vector2) -> void:
-	var enabled := state == TurnState.FIRING
-	var asset_rect := Rect2(center - Vector2(50.0, 50.0), Vector2(100.0, 100.0))
-	var tint := Color.WHITE if enabled else Color(0.72, 0.76, 0.74, 0.58)
-	draw_texture_rect(RECALL_KNOB_TEXTURE, asset_rect, false, tint)
-	_draw_centered_label("RECALL", Vector2(center.x, center.y + 55.0), 11, Color(CREAM, 0.92 if enabled else 0.46))
+	RykoFlatSpaceUi.draw_recall_icon(self, center, RykoFlatSpaceUi.GOLD)
 
 
 func _regular_polygon(center: Vector2, radius: float, sides: int, rotation: float = 0.0) -> PackedVector2Array:
@@ -2472,6 +2376,16 @@ func _draw_radio_waveform(rect: Rect2) -> void:
 	draw_polyline(points, color, 1.6, true)
 
 
+func _draw_flat_recall_button() -> void:
+	var rect := _recall_button_rect()
+	var enabled := state == TurnState.FIRING
+	var fill := RykoFlatSpaceUi.GOLD if enabled else Color(RykoFlatSpaceUi.GOLD, 0.38)
+	var depth := RykoFlatSpaceUi.GOLD_DEPTH if enabled else Color(RykoFlatSpaceUi.GOLD_DEPTH, 0.28)
+	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, fill, depth, 28.0, false)
+	RykoFlatSpaceUi.draw_recall_icon(self, face.get_center() + Vector2(-52.0, 0.0), RykoFlatSpaceUi.BG)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "RECALL", face.get_center() + Vector2(16.0, 0.0), 20, RykoFlatSpaceUi.BG)
+
+
 func _draw_recall_button() -> void:
 	var rect := _recall_button_rect()
 	draw_rect(rect, Color(PANEL, 0.96), true)
@@ -2498,11 +2412,6 @@ func _draw_menu_button() -> void:
 
 
 func _draw_menu_overlay() -> void:
-	var panel := Rect2(24.0, 24.0, W - 48.0, H - 48.0)
-	draw_rect(panel, Color(PANEL, 0.985), true)
-	draw_rect(panel, Color(CREAM, 0.76), false, 3.0, true)
-	_draw_paper_texture(panel.grow(-4.0), Color(PAPER_FIBER, 0.065), 84)
-
 	if menu_page == 1:
 		_draw_legend_page()
 		return
@@ -2513,60 +2422,66 @@ func _draw_menu_overlay() -> void:
 		_draw_ball_sounds_page()
 		return
 
-	_draw_centered_label("RYKO MENU", Vector2(W * 0.5, 68.0), 28, CREAM)
-	_draw_centered_label("MISSION CONTROL", Vector2(W * 0.5, 111.0), 14, Color(AQUA, 0.90))
-	_draw_menu_action_button(_menu_backgrounds_rect(), "BACKGROUNDS", PHASE_BLUE)
-	_draw_centered_label(BACKGROUND_NAMES[selected_background], Vector2(W * 0.5, 276.0), 11, Color(CREAM, 0.52))
-	_draw_menu_action_button(_menu_ball_sounds_rect(), "BALL SOUNDS", BALL_SOUND_ACCENTS[selected_ball_sound])
-	_draw_centered_label(BALL_SOUND_NAMES[selected_ball_sound], Vector2(W * 0.5, 411.0), 11, Color(CREAM, 0.52))
-	_draw_menu_action_button(_menu_restart_rect(), "RESTART", CORAL)
-	_draw_menu_action_button(_menu_legend_rect(), "LEGEND", AMBER)
-	_draw_menu_action_button(_menu_resume_rect(), "RESUME", AQUA)
-	_draw_centered_label("SETTINGS ARE SAVED ON THIS DEVICE", Vector2(W * 0.5, 790.0), 11, Color(CREAM, 0.54))
-	_draw_menu_mission_notes()
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(48.0, 160.0, 624.0, 860.0), Color(RykoFlatSpaceUi.PANEL, 0.98), 32.0)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "MENU", Vector2(W * 0.5, 220.0), 32, RykoFlatSpaceUi.CREAM)
+	_draw_menu_action_button(_menu_backgrounds_rect(), "BACKGROUNDS", RykoFlatSpaceUi.INDIGO)
+	_draw_menu_action_button(_menu_ball_sounds_rect(), "BALL SOUNDS", RykoFlatSpaceUi.INDIGO)
+	_draw_menu_action_button(_menu_restart_rect(), "RESTART", RykoFlatSpaceUi.CORAL)
+	_draw_menu_action_button(_menu_legend_rect(), "HOW TO PLAY", RykoFlatSpaceUi.INDIGO)
+	_draw_menu_action_button(_menu_resume_rect(), "RESUME", RykoFlatSpaceUi.GOLD)
 
 
 func _draw_backgrounds_page() -> void:
-	_draw_centered_label("BACKGROUNDS", Vector2(W * 0.5, 67.0), 28, CREAM)
-	_draw_centered_label("SELECT NIGHT SKY PAPER", Vector2(W * 0.5, 108.0), 14, Color(AQUA, 0.90))
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "BACKGROUNDS", Vector2(W * 0.5, 67.0), 28, RykoFlatSpaceUi.CREAM)
 	for display_slot in range(BACKGROUND_DISPLAY_ORDER.size()):
 		_draw_theme_card(display_slot, BACKGROUND_DISPLAY_ORDER[display_slot])
-	_draw_menu_action_button(_backgrounds_back_rect(), "BACK", AQUA)
-	_draw_centered_label("SELECTION IS SAVED ON THIS DEVICE", Vector2(W * 0.5, 825.0), 11, Color(CREAM, 0.54))
+	_draw_menu_action_button(_backgrounds_back_rect(), "BACK", RykoFlatSpaceUi.INDIGO)
 
 
 func _draw_theme_card(display_slot: int, index: int) -> void:
 	var rect := _menu_theme_rect(display_slot)
 	var selected := index == selected_background
-	draw_rect(rect, Color(PLAYFIELD_BG, 0.96), true)
-	draw_rect(rect, AQUA if selected else Color(CREAM, 0.48), false, 4.0 if selected else 2.0, true)
+	RykoFlatSpaceUi.draw_round_rect_border(
+		self,
+		rect,
+		RykoFlatSpaceUi.PANEL,
+		RykoFlatSpaceUi.GOLD if selected else Color(RykoFlatSpaceUi.CREAM, 0.18),
+		18.0,
+		3.0 if selected else 1.5
+	)
 	var preview_rect := Rect2(rect.position + Vector2(10.0, 9.0), Vector2(76.0, 106.0))
-	if index < BACKGROUND_TEXTURES.size():
-		draw_texture_rect(BACKGROUND_TEXTURES[index], preview_rect, false, Color(1.0, 1.0, 1.0, 0.96))
-	else:
-		draw_rect(preview_rect, PLAYFIELD_BG, true)
-	draw_rect(preview_rect, Color(CREAM, 0.36), false, 1.5, true)
+	RykoFlatSpaceUi.draw_nebula(self, preview_rect, index)
 	var label_center_x := rect.position.x + 190.0
-	_draw_centered_label("%02d" % [display_slot + 1], Vector2(label_center_x, rect.position.y + 32.0), 16, AMBER)
-	_draw_centered_label(BACKGROUND_NAMES[index], Vector2(label_center_x, rect.position.y + 62.0), 11, CREAM)
-	_draw_centered_label("SELECTED" if selected else "TAP TO SELECT", Vector2(label_center_x, rect.position.y + 94.0), 9, AQUA if selected else Color(CREAM, 0.48))
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, BACKGROUND_NAMES[index], Vector2(label_center_x, rect.position.y + 52.0), 14, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(
+		self,
+		UI_FONT,
+		"SELECTED" if selected else "TAP TO SELECT",
+		Vector2(label_center_x, rect.position.y + 84.0),
+		11,
+		RykoFlatSpaceUi.GOLD if selected else RykoFlatSpaceUi.MUTED
+	)
 
 
 func _draw_ball_sounds_page() -> void:
-	_draw_centered_label("BALL SOUNDS", Vector2(W * 0.5, 67.0), 28, CREAM)
-	_draw_centered_label("TAP A SIGNAL TO SELECT AND PREVIEW", Vector2(W * 0.5, 108.0), 14, Color(AQUA, 0.90))
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "BALL SOUNDS", Vector2(W * 0.5, 67.0), 28, RykoFlatSpaceUi.CREAM)
 	for sound_index in range(BALL_SOUND_NAMES.size()):
 		_draw_ball_sound_card(sound_index)
-	_draw_menu_action_button(_ball_sounds_back_rect(), "BACK", AQUA)
-	_draw_centered_label("SELECTION IS SAVED ON THIS DEVICE", Vector2(W * 0.5, 965.0), 11, Color(CREAM, 0.54))
+	_draw_menu_action_button(_ball_sounds_back_rect(), "BACK", RykoFlatSpaceUi.INDIGO)
 
 
 func _draw_ball_sound_card(sound_index: int) -> void:
 	var rect := _menu_ball_sound_option_rect(sound_index)
 	var selected := sound_index == selected_ball_sound
 	var accent: Color = BALL_SOUND_ACCENTS[sound_index]
-	draw_rect(rect, Color(PLAYFIELD_BG, 0.96), true)
-	draw_rect(rect, accent if selected else Color(CREAM, 0.34), false, 4.0 if selected else 2.0, true)
+	RykoFlatSpaceUi.draw_round_rect_border(
+		self,
+		rect,
+		RykoFlatSpaceUi.PANEL,
+		accent if selected else Color(RykoFlatSpaceUi.CREAM, 0.18),
+		16.0,
+		3.0 if selected else 1.5
+	)
 	_draw_centered_label("%02d" % [sound_index + 1], Vector2(rect.position.x + 27.0, rect.position.y + 28.0), 13, accent)
 	draw_string(fallback_font, rect.position + Vector2(52.0, 33.0), BALL_SOUND_NAMES[sound_index], HORIZONTAL_ALIGNMENT_LEFT, 238.0, 13, CREAM)
 	draw_string(fallback_font, rect.position + Vector2(52.0, 58.0), "SELECTED" if selected else "TAP TO PREVIEW", HORIZONTAL_ALIGNMENT_LEFT, 238.0, 9, accent if selected else Color(CREAM, 0.48))
@@ -2585,9 +2500,10 @@ func _draw_ball_sound_card(sound_index: int) -> void:
 
 
 func _draw_menu_action_button(rect: Rect2, label: String, accent: Color) -> void:
-	draw_rect(rect, Color(PLAYFIELD_BG, 0.98), true)
-	draw_rect(rect, accent, false, 3.0, true)
-	_draw_centered_label(label, rect.get_center(), 17, CREAM)
+	var depth := accent.darkened(0.22)
+	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, accent, depth, minf(28.0, rect.size.y * 0.42), false)
+	var label_color := RykoFlatSpaceUi.BG if accent == RykoFlatSpaceUi.GOLD else RykoFlatSpaceUi.CREAM
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, label, face.get_center(), 18, label_color)
 
 
 func _draw_menu_mission_notes() -> void:
@@ -2604,9 +2520,9 @@ func _draw_menu_mission_notes() -> void:
 
 
 func _draw_legend_page() -> void:
-	_draw_centered_label("FIELD LEGEND", Vector2(W * 0.5, 67.0), 28, CREAM)
-	_draw_centered_label("BLOCKS", Vector2(195.0, 112.0), 15, AMBER)
-	_draw_centered_label("POWERS", Vector2(525.0, 112.0), 15, AQUA)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "HOW TO PLAY", Vector2(W * 0.5, 67.0), 28, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "BLOCKS", Vector2(195.0, 112.0), 15, AMBER)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "POWERS", Vector2(525.0, 112.0), 15, AQUA)
 
 	_draw_legend_item(Rect2(44, 138, 306, 175), "NORMAL SHAPES", ["Each hit removes 1 HP.", "Triangles never have special effects."], "normal")
 	_draw_legend_item(Rect2(44, 325, 306, 155), "DOUBLE METAL", ["Starts with twice the round HP."], "dense")
@@ -2619,12 +2535,11 @@ func _draw_legend_page() -> void:
 	_draw_legend_item(Rect2(370, 492, 306, 175), "GHOST CORE", ["Balls pass through blocks for", "the rest of the current volley."], "ghost")
 	_draw_legend_item(Rect2(370, 679, 306, 205), "SUPERNOVA", ["Charges 20% of the volley.", "Charged impacts also damage", "nearby blocks."], "supernova")
 
-	_draw_menu_action_button(_legend_back_rect(), "BACK", AQUA)
+	_draw_menu_action_button(_legend_back_rect(), "BACK", RykoFlatSpaceUi.INDIGO)
 
 
 func _draw_legend_item(rect: Rect2, title: String, description: Array, icon_kind: String) -> void:
-	draw_rect(rect, Color(PLAYFIELD_BG, 0.76), true)
-	draw_rect(rect, Color(CREAM, 0.20), false, 1.5, true)
+	RykoFlatSpaceUi.draw_round_rect(self, rect, Color(RykoFlatSpaceUi.PANEL, 0.88), 16.0)
 	var icon_rect := Rect2(rect.position + Vector2(14, 18), Vector2(58, 58))
 	match icon_kind:
 		"normal":
@@ -2934,13 +2849,12 @@ func _draw_ion_beam_effects() -> void:
 
 func _draw_launcher() -> void:
 	var rotation := Vector2.UP.angle_to(aim_direction.normalized())
-	draw_set_transform(active_draw_offset + launcher, rotation, Vector2.ONE)
-	draw_texture_rect(LAUNCHER_TEXTURE, Rect2(-30.0, -70.0, 60.0, 70.0), false)
+	RykoFlatSpaceUi.draw_rocket(self, active_draw_offset + launcher, rotation)
 	draw_set_transform(active_draw_offset, 0.0, Vector2.ONE)
 
 
 func _draw_game_over() -> void:
-	draw_rect(Rect2(Vector2(0, 360), Vector2(W, 360)), Color(0.02, 0.07, 0.08, 0.94), true)
-	draw_string(fallback_font, Vector2(0, 470), "SIGNAL LOST", HORIZONTAL_ALIGNMENT_CENTER, W, 48, CORAL)
-	draw_string(fallback_font, Vector2(0, 535), "ROUND %02d" % turn, HORIZONTAL_ALIGNMENT_CENTER, W, 26, CREAM)
-	draw_string(fallback_font, Vector2(0, 610), "TAP TO RESTART", HORIZONTAL_ALIGNMENT_CENTER, W, 20, AQUA)
+	RykoFlatSpaceUi.draw_round_rect(self, Rect2(70.0, 430.0, 580.0, 280.0), Color(RykoFlatSpaceUi.PANEL, 0.96), 28.0)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "ROUND OVER", Vector2(W * 0.5, 500.0), 36, RykoFlatSpaceUi.CORAL)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "ROUND %d" % turn, Vector2(W * 0.5, 555.0), 22, RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(self, UI_FONT, "TAP TO RESTART", Vector2(W * 0.5, 620.0), 18, RykoFlatSpaceUi.GOLD)
