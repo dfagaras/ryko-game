@@ -2,29 +2,13 @@ extends "res://scripts/header_style.gd"
 
 signal main_menu_requested
 
-const MENU_PANEL_TEXTURE: Texture2D = preload("res://assets/ui/menu/menu_board (2).png")
-const MENU_RESUME_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_resume.png")
-const MENU_RESUME_PRESSED_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_resume_pressed.png")
-const MENU_MAIN_MENU_TEXTURE: Texture2D = preload("res://assets/ui/menu/main_menu.png")
-const MENU_MAIN_MENU_PRESSED_TEXTURE: Texture2D = preload("res://assets/ui/menu/main_menu_pressed.png")
-const MENU_RESTART_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_restart.png")
-const MENU_RESTART_PRESSED_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_restart_pressed.png")
-const MENU_SETTINGS_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_settings.png")
-const MENU_SETTINGS_PRESSED_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_settings_pressed.png")
-const MENU_HOW_TO_PLAY_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_how_to_play.png")
-const MENU_HOW_TO_PLAY_PRESSED_TEXTURE: Texture2D = preload("res://assets/ui/menu/btn_how_to_play_pressed.png")
-
-# The illustrated panel has a substantial decorative top and bottom frame. Keep
-# the five interactive assets comfortably inside the actual teal face rather
-# than merely inside the texture rectangle. This leaves visible breathing room
-# below HOW TO PLAY on both standard and tall phone layouts.
-const POPUP_PANEL_RECT := Rect2(40.0, 250.0, 640.0, 853.33)
-const POPUP_BUTTON_SIZE := Vector2(370.0, 123.33)
-const POPUP_BUTTON_X := 175.0
-const POPUP_BUTTON_START_Y := 375.0
-const POPUP_BUTTON_STEP := 130.0
-const POPUP_PRESSED_OFFSET := Vector2(0.0, 2.0)
-const POPUP_DIM_ALPHA := 0.68
+const POPUP_PANEL_RECT := Rect2(70.0, 210.0, 580.0, 680.0)
+const POPUP_BUTTON_SIZE := Vector2(420.0, 78.0)
+const POPUP_BUTTON_X := 150.0
+const POPUP_BUTTON_START_Y := 330.0
+const POPUP_BUTTON_STEP := 96.0
+const POPUP_PRESSED_OFFSET := Vector2(0.0, 4.0)
+const POPUP_DIM_ALPHA := 0.62
 
 const PAUSE_BUTTON_RESUME := "resume"
 const PAUSE_BUTTON_MAIN_MENU := "main_menu"
@@ -32,10 +16,38 @@ const PAUSE_BUTTON_RESTART := "restart"
 const PAUSE_BUTTON_SETTINGS := "settings"
 const PAUSE_BUTTON_HOW_TO_PLAY := "how_to_play"
 
-const SETTINGS_POPUP_RECT := Rect2(80.0, 355.0, 560.0, 500.0)
+const SETTINGS_POPUP_RECT := Rect2(70.0, 250.0, 580.0, 700.0)
+const TITLE_PLAY_RECT := Rect2(110.0, 620.0, 500.0, 84.0)
+const TITLE_MISSIONS_RECT := Rect2(110.0, 724.0, 500.0, 84.0)
+const TITLE_ENDLESS_RECT := Rect2(110.0, 828.0, 500.0, 84.0)
+const TITLE_SOUND_RECT := Rect2(268.0, 980.0, 72.0, 72.0)
+const TITLE_SETTINGS_RECT := Rect2(380.0, 980.0, 72.0, 72.0)
 
 var pause_button_press_candidate := ""
 var pause_button_pressed_visual := ""
+var title_screen_open := false
+var title_settings_open := false
+var title_pressed_button := ""
+var opened_missions_from_title := false
+
+
+func _ready() -> void:
+	super._ready()
+	title_screen_open = _should_open_title_screen()
+	if not main_menu_requested.is_connected(_on_main_menu_requested):
+		main_menu_requested.connect(_on_main_menu_requested)
+
+
+func _should_open_title_screen() -> bool:
+	return true
+
+
+func _on_main_menu_requested() -> void:
+	menu_open = false
+	menu_page = 0
+	title_screen_open = true
+	title_settings_open = false
+	queue_redraw()
 
 
 func _popup_button_rect(button_index: int) -> Rect2:
@@ -66,24 +78,38 @@ func _popup_how_to_play_rect() -> Rect2:
 
 
 func _settings_backgrounds_rect() -> Rect2:
-	return Rect2(145.0, 505.0, 430.0, 78.0)
+	return Rect2(145.0, 400.0, 430.0, 68.0)
 
 
 func _settings_ball_sounds_rect() -> Rect2:
-	return Rect2(145.0, 605.0, 430.0, 78.0)
+	return Rect2(145.0, 484.0, 430.0, 68.0)
+
+
+func _settings_speed_rect() -> Rect2:
+	return Rect2(145.0, 568.0, 430.0, 68.0)
 
 
 func _settings_back_rect() -> Rect2:
-	return Rect2(235.0, 730.0, 250.0, 64.0)
+	return Rect2(235.0, 820.0, 250.0, 64.0)
 
 
 func _draw() -> void:
-	# Keep the established game rendering, but turn the pause UI into a genuine
-	# overlay so the current board remains visible underneath the popup.
 	_update_responsive_layout()
 	_set_draw_offset(Vector2.ZERO)
 	var full_area := Rect2(Vector2.ZERO, layout_viewport_size)
 	_draw_fullscreen_background(full_area)
+
+	if title_screen_open:
+		_set_draw_offset(Vector2(layout_content_x, layout_menu_y_offset))
+		if title_settings_open or menu_open:
+			if menu_page == 0 and title_settings_open:
+				_draw_settings_popup()
+			else:
+				_draw_menu_overlay()
+		else:
+			_draw_title_screen()
+		_set_draw_offset(Vector2.ZERO)
+		return
 
 	_set_draw_offset(Vector2(layout_content_x, layout_header_y_offset))
 	_draw_header()
@@ -115,11 +141,34 @@ func _draw() -> void:
 
 	if menu_open:
 		_set_draw_offset(Vector2.ZERO)
-		draw_rect(full_area, Color(BG, POPUP_DIM_ALPHA), true)
+		draw_rect(full_area, Color(RykoFlatSpaceUi.BG, 0.82), true)
 		_set_draw_offset(Vector2(layout_content_x, layout_menu_y_offset))
-		_draw_menu_overlay()
+		var launcher := get_node_or_null("LevelLauncherAccess")
+		var missions_overlay_open := launcher != null and bool(launcher.get("overlay_open"))
+		if not missions_overlay_open:
+			_draw_menu_overlay()
 
 	_set_draw_offset(Vector2.ZERO)
+
+
+func _draw_title_screen() -> void:
+	RykoFlatSpaceUi.draw_logo(self, score_font, Vector2(W * 0.5, 280.0))
+	_draw_title_button(TITLE_PLAY_RECT, "PLAY", RykoFlatSpaceUi.CORAL, RykoFlatSpaceUi.CORAL, "play")
+	_draw_title_button(TITLE_MISSIONS_RECT, "MISSIONS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_SOFT, "missions")
+	_draw_title_button(TITLE_ENDLESS_RECT, "ENDLESS", RykoFlatSpaceUi.PANEL_SOFT, RykoFlatSpaceUi.PANEL_SOFT, "endless")
+
+	var music_on := bool(ProjectSettings.get_setting("ryko/background_music_enabled", true))
+	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SOUND_RECT, RykoFlatSpaceUi.PANEL_SOFT, 8.0)
+	RykoFlatSpaceUi.draw_speaker_icon(self, TITLE_SOUND_RECT.get_center(), RykoFlatSpaceUi.CREAM, not music_on)
+	RykoFlatSpaceUi.draw_round_rect(self, TITLE_SETTINGS_RECT, RykoFlatSpaceUi.PANEL_SOFT, 8.0)
+	RykoFlatSpaceUi.draw_gear_icon(self, TITLE_SETTINGS_RECT.get_center(), RykoFlatSpaceUi.CREAM)
+	RykoFlatSpaceUi.draw_label(self, hud_font, "BEST  %s" % _format_score(best_score), Vector2(W * 0.5, 1148.0), 16, Color(RykoFlatSpaceUi.MUTED, 0.95))
+
+
+func _draw_title_button(rect: Rect2, label: String, fill: Color, depth: Color, button_id: String) -> void:
+	var face := RykoFlatSpaceUi.draw_depth_button(self, rect, fill, depth, 8.0, title_pressed_button == button_id)
+	var label_color := RykoFlatSpaceUi.BG if fill == RykoFlatSpaceUi.CORAL else RykoFlatSpaceUi.CREAM
+	RykoFlatSpaceUi.draw_label(self, round_font, label, face.get_center(), 26, label_color)
 
 
 func _draw_menu_overlay() -> void:
@@ -129,68 +178,34 @@ func _draw_menu_overlay() -> void:
 	if menu_page == 4:
 		_draw_settings_popup()
 		return
-
-	# Existing detailed pages remain functional while they are progressively
-	# migrated to the same physical popup language.
 	super._draw_menu_overlay()
 
 
 func _draw_pause_popup() -> void:
-	draw_texture_rect(MENU_PANEL_TEXTURE, POPUP_PANEL_RECT, false)
-	_draw_pause_button(
-		MENU_RESUME_TEXTURE,
-		MENU_RESUME_PRESSED_TEXTURE,
-		_popup_resume_rect(),
-		PAUSE_BUTTON_RESUME
-	)
-	_draw_pause_button(
-		MENU_MAIN_MENU_TEXTURE,
-		MENU_MAIN_MENU_PRESSED_TEXTURE,
-		_popup_main_menu_rect(),
-		PAUSE_BUTTON_MAIN_MENU
-	)
-	_draw_pause_button(
-		MENU_RESTART_TEXTURE,
-		MENU_RESTART_PRESSED_TEXTURE,
-		_popup_restart_rect(),
-		PAUSE_BUTTON_RESTART
-	)
-	_draw_pause_button(
-		MENU_SETTINGS_TEXTURE,
-		MENU_SETTINGS_PRESSED_TEXTURE,
-		_popup_settings_rect(),
-		PAUSE_BUTTON_SETTINGS
-	)
-	_draw_pause_button(
-		MENU_HOW_TO_PLAY_TEXTURE,
-		MENU_HOW_TO_PLAY_PRESSED_TEXTURE,
-		_popup_how_to_play_rect(),
-		PAUSE_BUTTON_HOW_TO_PLAY
-	)
+	RykoFlatSpaceUi.draw_round_rect_border(self, POPUP_PANEL_RECT, RykoFlatSpaceUi.PANEL, Color(RykoFlatSpaceUi.MUTED, 0.35), 8.0, 1.4)
+	RykoFlatSpaceUi.draw_label(self, score_font, "PAUSED", Vector2(W * 0.5, 270.0), 32, RykoFlatSpaceUi.CREAM)
+	_draw_pause_button(_popup_resume_rect(), "RESUME", RykoFlatSpaceUi.CORAL, PAUSE_BUTTON_RESUME)
+	_draw_pause_button(_popup_main_menu_rect(), "MAIN MENU", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_MAIN_MENU)
+	_draw_pause_button(_popup_restart_rect(), "RESTART", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_RESTART)
+	_draw_pause_button(_popup_settings_rect(), "SETTINGS", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_SETTINGS)
+	_draw_pause_button(_popup_how_to_play_rect(), "HOW TO PLAY", RykoFlatSpaceUi.PANEL_SOFT, PAUSE_BUTTON_HOW_TO_PLAY)
 
 
-func _draw_pause_button(
-	normal_texture: Texture2D,
-	pressed_texture: Texture2D,
-	button_rect: Rect2,
-	button_id: String
-) -> void:
-	var is_pressed := pause_button_pressed_visual == button_id
-	var target_rect := button_rect
-	if is_pressed:
-		target_rect.position += POPUP_PRESSED_OFFSET
-	draw_texture_rect(pressed_texture if is_pressed else normal_texture, target_rect, false)
+func _draw_pause_button(button_rect: Rect2, label: String, fill: Color, button_id: String) -> void:
+	var pressed := pause_button_pressed_visual == button_id
+	var depth := fill.darkened(0.22)
+	var face := RykoFlatSpaceUi.draw_depth_button(self, button_rect, fill, depth, 8.0, pressed)
+	var label_color := RykoFlatSpaceUi.BG if fill == RykoFlatSpaceUi.CORAL else RykoFlatSpaceUi.CREAM
+	RykoFlatSpaceUi.draw_label(self, round_font, label, face.get_center(), 22, label_color)
 
 
 func _draw_settings_popup() -> void:
-	# First pass keeps the existing selectors behind a compact Settings hub.
-	_draw_rounded_panel(SETTINGS_POPUP_RECT, Color(PANEL, 0.99), Color(CREAM, 0.82), 3.0, 18.0)
-	_draw_rounded_panel(SETTINGS_POPUP_RECT.grow(-8.0), Color(PANEL, 0.99), Color(AMBER, 0.26), 1.0, 14.0)
-	_draw_centered_label("SETTINGS", Vector2(W * 0.5, 415.0), 27, CREAM)
-	_draw_centered_label("MISSION CONTROL", Vector2(W * 0.5, 450.0), 12, Color(AQUA, 0.82))
-	_draw_menu_action_button(_settings_backgrounds_rect(), "BACKGROUNDS", PHASE_BLUE)
-	_draw_menu_action_button(_settings_ball_sounds_rect(), "BALL SOUNDS", AMBER)
-	_draw_menu_action_button(_settings_back_rect(), "BACK", AQUA)
+	RykoFlatSpaceUi.draw_round_rect_border(self, SETTINGS_POPUP_RECT, RykoFlatSpaceUi.PANEL, Color(RykoFlatSpaceUi.MUTED, 0.35), 8.0, 1.4)
+	RykoFlatSpaceUi.draw_label(self, score_font, "SETTINGS", Vector2(W * 0.5, 310.0), 30, RykoFlatSpaceUi.CREAM)
+	_draw_menu_action_button(_settings_backgrounds_rect(), "BACKGROUNDS", RykoFlatSpaceUi.PANEL_SOFT)
+	_draw_menu_action_button(_settings_ball_sounds_rect(), "BALL SOUNDS", RykoFlatSpaceUi.PANEL_SOFT)
+	_draw_menu_action_button(_settings_speed_rect(), "SPEED  %s" % BALL_SPEED_LABELS[selected_ball_speed], RykoFlatSpaceUi.PANEL_SOFT)
+	_draw_menu_action_button(_settings_back_rect(), "BACK", RykoFlatSpaceUi.PANEL_SOFT)
 
 
 func _pause_button_at_point(pointer: Vector2) -> String:
@@ -264,9 +279,6 @@ func _activate_pause_button(button_id: String) -> void:
 			menu_open = false
 			queue_redraw()
 		PAUSE_BUTTON_MAIN_MENU:
-			# The project currently boots directly into the gameplay scene and has no
-			# separate main-menu scene yet. Expose a clean navigation hook without
-			# inventing a destructive fallback such as restarting the current run.
 			main_menu_requested.emit()
 		PAUSE_BUTTON_RESTART:
 			menu_open = false
@@ -304,7 +316,91 @@ func _handle_pause_menu_input(event: InputEvent) -> void:
 		_update_pause_button_press(_screen_to_menu(event.position))
 
 
+func _title_button_at_point(pointer: Vector2) -> String:
+	if TITLE_PLAY_RECT.has_point(pointer):
+		return "play"
+	if TITLE_MISSIONS_RECT.has_point(pointer):
+		return "missions"
+	if TITLE_ENDLESS_RECT.has_point(pointer):
+		return "endless"
+	if TITLE_SOUND_RECT.has_point(pointer):
+		return "sound"
+	if TITLE_SETTINGS_RECT.has_point(pointer):
+		return "settings"
+	return ""
+
+
+func _toggle_title_music() -> void:
+	var enabled := bool(ProjectSettings.get_setting("ryko/background_music_enabled", true))
+	ProjectSettings.set_setting("ryko/background_music_enabled", not enabled)
+	var bus_index := AudioServer.get_bus_index("RYKO_MUSIC")
+	if bus_index < 0:
+		AudioServer.add_bus()
+		bus_index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bus_index, "RYKO_MUSIC")
+	for player in music_players:
+		if is_instance_valid(player):
+			player.bus = "RYKO_MUSIC"
+	AudioServer.set_bus_mute(bus_index, enabled)
+	queue_redraw()
+
+
+func _open_title_missions() -> void:
+	title_screen_open = false
+	title_settings_open = false
+	opened_missions_from_title = true
+	menu_open = true
+	menu_page = 4
+	var launcher := get_node_or_null("LevelLauncherAccess")
+	if launcher != null:
+		launcher.set("overlay_open", true)
+		if launcher.has_method("_refresh_catalog"):
+			launcher.call("_refresh_catalog")
+	queue_redraw()
+
+
+func _handle_title_press(pointer: Vector2) -> void:
+	if title_settings_open:
+		_handle_menu_press(pointer)
+		return
+	var button_id := _title_button_at_point(pointer)
+	title_pressed_button = button_id
+	queue_redraw()
+	match button_id:
+		"play":
+			title_screen_open = false
+			if state == TurnState.GAME_OVER:
+				_start_new_run()
+			queue_redraw()
+		"endless":
+			title_screen_open = false
+			_start_new_run()
+		"missions":
+			_open_title_missions()
+		"sound":
+			_toggle_title_music()
+		"settings":
+			title_settings_open = true
+			menu_open = true
+			menu_page = 4
+			queue_redraw()
+	title_pressed_button = ""
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if title_screen_open:
+		var pressed_position := Vector2(-1.0, -1.0)
+		if event is InputEventScreenTouch and event.pressed:
+			pressed_position = event.position
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			pressed_position = event.position
+		if pressed_position.x >= 0.0:
+			if title_settings_open or menu_open:
+				_handle_menu_press(_screen_to_menu(pressed_position))
+			else:
+				_handle_title_press(_screen_to_menu(pressed_position))
+		return
+
 	if menu_open and menu_page == 0:
 		_handle_pause_menu_input(event)
 		return
@@ -314,7 +410,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _handle_menu_press(pointer: Vector2) -> void:
 	if menu_page == 0:
-		# Compatibility path for callers other than the normal pointer-release flow.
 		var button_id := _pause_button_at_point(pointer)
 		if not button_id.is_empty():
 			_activate_pause_button(button_id)
@@ -323,16 +418,34 @@ func _handle_menu_press(pointer: Vector2) -> void:
 	if menu_page == 4:
 		if _settings_backgrounds_rect().has_point(pointer):
 			menu_page = 2
+			menu_open = true
+			title_settings_open = false
 			queue_redraw()
 			return
 		if _settings_ball_sounds_rect().has_point(pointer):
 			menu_page = 3
+			menu_open = true
+			title_settings_open = false
+			queue_redraw()
+			return
+		if _settings_speed_rect().has_point(pointer):
+			_select_ball_speed((selected_ball_speed + 1) % BALL_SPEED_MULTIPLIERS.size(), true)
 			queue_redraw()
 			return
 		if _settings_back_rect().has_point(pointer):
-			menu_page = 0
+			if title_screen_open:
+				title_settings_open = false
+				menu_open = false
+				menu_page = 0
+			else:
+				menu_page = 0
 			queue_redraw()
 			return
 		return
 
 	super._handle_menu_press(pointer)
+	if title_screen_open and menu_page == 0:
+		title_settings_open = true
+		menu_page = 4
+		menu_open = true
+		queue_redraw()
