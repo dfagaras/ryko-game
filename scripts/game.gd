@@ -288,7 +288,17 @@ func _footer_rect() -> Rect2:
 
 func _draw_footer() -> void:
 	var deck := Rect2(Vector2(-layout_content_x + 12.0, FOOTER_Y + 8.0), Vector2(layout_viewport_size.x - 24.0, 112.0))
-	RykoFlatSpaceUi.draw_footer_deck(self, HEADER_FONT, deck, launcher.x, _recall_button_rect(), state == TurnState.FIRING)
+	RykoFlatSpaceUi.draw_footer_deck(
+		self,
+		HEADER_FONT,
+		deck,
+		_radio_speed_track_rect(),
+		speed_needle_position,
+		BALL_SPEED_LABELS,
+		selected_ball_speed,
+		_recall_button_rect(),
+		state == TurnState.FIRING
+	)
 
 
 func _menu_button_rect() -> Rect2:
@@ -296,32 +306,20 @@ func _menu_button_rect() -> Rect2:
 
 
 func _recall_button_rect() -> Rect2:
-	return Rect2(Vector2(468.0, 1174.0), Vector2(220.0, 58.0))
+	return Rect2(Vector2(478.0, 1168.0), Vector2(214.0, 64.0))
 
 
-func _radio_scope_outer_rect() -> Rect2:
-	var footer := _footer_rect()
-	# RADIO title/ornaments were removed, so the glass can use almost the full
-	# footer height. Side controls keep a small breathing gap from the housing.
-	return Rect2(
-		Vector2(footer.position.x + FOOTER_SIDE_SCOPE_GAP, FOOTER_Y + 10.0),
-		Vector2(footer.size.x - FOOTER_SIDE_SCOPE_GAP * 2.0, 126.0)
-	)
+func _speed_module_rect() -> Rect2:
+	return Rect2(Vector2(28.0, 1150.0), Vector2(432.0, 88.0))
 
 
 func _radio_speed_track_rect() -> Rect2:
-	var scope := _radio_scope_outer_rect()
-	# The waveform gets a much taller usable window. The scale sits underneath
-	# it inside the same glass so the needle, labels and interaction all share
-	# the exact same horizontal geometry.
-	return Rect2(
-		scope.position + Vector2(24.0, 13.0),
-		Vector2(scope.size.x - 48.0, 64.0)
-	)
+	var module := _speed_module_rect()
+	return Rect2(module.position + Vector2(22.0, 46.0), Vector2(module.size.x - 44.0, 18.0))
 
 
 func _radio_speed_interaction_rect() -> Rect2:
-	return _radio_scope_outer_rect().grow(-4.0)
+	return _speed_module_rect()
 
 
 func _draw_radio_console(_rect: Rect2) -> void:

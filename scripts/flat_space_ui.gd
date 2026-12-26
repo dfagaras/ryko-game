@@ -227,7 +227,10 @@ static func draw_footer_deck(
 	canvas: CanvasItem,
 	font: Font,
 	deck: Rect2,
-	launcher_x: float,
+	track: Rect2,
+	needle_position: float,
+	speed_labels: Array,
+	selected_speed: int,
 	recall_rect: Rect2,
 	recall_enabled: bool
 ) -> void:
@@ -235,25 +238,50 @@ static func draw_footer_deck(
 	draw_round_rect(canvas, deck, Color("#221F4C"), 26.0)
 	draw_round_rect(canvas, Rect2(deck.position + Vector2(10.0, 6.0), Vector2(deck.size.x - 20.0, 8.0)), Color(CREAM, 0.07), 5.0)
 
-	var rail_y := deck.position.y + 34.0
-	canvas.draw_line(Vector2(deck.position.x + 28.0, rail_y), Vector2(recall_rect.position.x - 18.0, rail_y), Color(TEAL, 0.55), 4.0, true)
-	canvas.draw_line(Vector2(deck.position.x + 28.0, rail_y + 8.0), Vector2(recall_rect.position.x - 18.0, rail_y + 8.0), Color(CREAM, 0.16), 2.0, true)
-	for mark in range(9):
-		var x := lerpf(deck.position.x + 40.0, recall_rect.position.x - 30.0, float(mark) / 8.0)
-		canvas.draw_line(Vector2(x, rail_y - 6.0), Vector2(x, rail_y + 12.0), Color(CREAM, 0.22), 1.5, true)
-	var marker_x := clampf(launcher_x, deck.position.x + 36.0, recall_rect.position.x - 28.0)
-	canvas.draw_circle(Vector2(marker_x, rail_y + 4.0), 7.0, GOLD)
-	canvas.draw_circle(Vector2(marker_x, rail_y + 4.0), 3.0, CREAM)
+	var module := Rect2(track.position - Vector2(22.0, 46.0), Vector2(track.size.x + 44.0, 88.0))
+	draw_round_rect(canvas, module, Color("#1A183C"), 20.0)
+	draw_label(canvas, font, "SPEED", Vector2(module.position.x + 52.0, module.position.y + 20.0), 13, Color(MUTED, 0.95))
+	var badge := Rect2(module.end.x - 78.0, module.position.y + 8.0, 64.0, 24.0)
+	draw_round_rect(canvas, badge, Color(CORAL, 0.92), 12.0)
+	var selected_label := String(speed_labels[clampi(selected_speed, 0, speed_labels.size() - 1)])
+	draw_label(canvas, font, selected_label, badge.get_center(), 14, CREAM)
 
-	for bar in range(4):
-		var bar_rect := Rect2(deck.position.x + 28.0 + float(bar) * 18.0, deck.end.y - 28.0, 12.0, 10.0)
-		draw_round_rect(canvas, bar_rect, Color(CORAL if bar < 3 else TEAL, 0.8), 3.0)
+	draw_round_rect(canvas, Rect2(track.position + Vector2(0.0, 4.0), track.size), Color(BG_DEEP), 9.0)
+	draw_round_rect(canvas, track, Color("#2C2858"), 9.0)
+	var fill_width := track.size.x * clampf(needle_position, 0.0, 1.0)
+	if fill_width > 4.0:
+		draw_round_rect(canvas, Rect2(track.position, Vector2(fill_width, track.size.y)), Color(TEAL, 0.92), 9.0)
+		draw_round_rect(
+			canvas,
+			Rect2(track.position + Vector2(maxf(0.0, fill_width - 28.0), 0.0), Vector2(minf(28.0, fill_width), track.size.y)),
+			Color(CORAL, 0.88),
+			9.0
+		)
+	for speed_index in range(speed_labels.size()):
+		var ratio := float(speed_index) / float(maxi(1, speed_labels.size() - 1))
+		var tick_x := lerpf(track.position.x, track.end.x, ratio)
+		var selected := speed_index == selected_speed
+		canvas.draw_circle(Vector2(tick_x, track.get_center().y), 3.2 if selected else 2.2, CREAM if selected else Color(CREAM, 0.45))
+		draw_label(
+			canvas,
+			font,
+			String(speed_labels[speed_index]),
+			Vector2(tick_x, track.end.y + 14.0),
+			11 if selected else 10,
+			CREAM if selected else Color(MUTED, 0.9)
+		)
+	var thumb := Vector2(lerpf(track.position.x, track.end.x, clampf(needle_position, 0.0, 1.0)), track.get_center().y)
+	canvas.draw_circle(thumb + Vector2(0.0, 2.0), 13.0, Color(BG_DEEP, 0.7))
+	canvas.draw_circle(thumb, 12.0, GOLD)
+	canvas.draw_circle(thumb, 6.0, CREAM)
+	canvas.draw_circle(thumb + Vector2(-3.0, -3.0), 2.2, Color(CREAM, 0.7))
 
-	var fill := GOLD if recall_enabled else Color(GOLD, 0.38)
-	var depth := GOLD_DEPTH if recall_enabled else Color(GOLD_DEPTH, 0.28)
-	var face := draw_depth_button(canvas, recall_rect, fill, depth, 24.0, false)
-	draw_recall_icon(canvas, face.get_center() + Vector2(-52.0, -1.0), BG)
-	draw_label(canvas, font, "RECALL", face.get_center() + Vector2(16.0, -1.0), 20, BG)
+	var fill := CORAL if recall_enabled else Color("#3A3668")
+	var depth := CORAL_DEPTH if recall_enabled else Color("#242148")
+	var face := draw_depth_button(canvas, recall_rect, fill, depth, 22.0, false)
+	var ink := CREAM if recall_enabled else Color(MUTED, 0.7)
+	draw_recall_icon(canvas, face.get_center() + Vector2(-48.0, -1.0), ink)
+	draw_label(canvas, font, "RECALL", face.get_center() + Vector2(18.0, -1.0), 18, ink)
 
 
 static func draw_pause_icon(canvas: CanvasItem, center: Vector2, color: Color) -> void:

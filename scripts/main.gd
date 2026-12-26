@@ -893,13 +893,11 @@ func _radio_scope_outer_rect() -> Rect2:
 
 
 func _radio_speed_track_rect() -> Rect2:
-	var scope := _radio_scope_outer_rect()
-	# Keep every dynamic element comfortably inside the illustrated glass.
-	return Rect2(scope.position + Vector2(28.0, 15.0), Vector2(scope.size.x - 56.0, 32.0))
+	return Rect2(Vector2(50.0, 1196.0), Vector2(388.0, 18.0))
 
 
 func _radio_speed_interaction_rect() -> Rect2:
-	return _radio_scope_outer_rect().grow(-5.0)
+	return Rect2(Vector2(28.0, 1150.0), Vector2(432.0, 88.0))
 
 
 func _menu_theme_rect(display_slot: int) -> Rect2:
@@ -970,8 +968,37 @@ func _finish_speed_needle_drag() -> void:
 	queue_redraw()
 
 
-func _handle_speed_needle_input(_event: InputEvent) -> bool:
-	# Ball speed now lives in Settings so the Flat Space footer stays clear.
+func _handle_speed_needle_input(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		var pointer := _screen_to_footer(event.position)
+		if event.pressed and _radio_speed_interaction_rect().has_point(pointer):
+			is_dragging_speed_needle = true
+			_update_speed_needle_drag(pointer)
+			queue_redraw()
+			return true
+		if not event.pressed and is_dragging_speed_needle:
+			_update_speed_needle_drag(pointer)
+			_finish_speed_needle_drag()
+			return true
+	elif event is InputEventScreenDrag and is_dragging_speed_needle:
+		_update_speed_needle_drag(_screen_to_footer(event.position))
+		queue_redraw()
+		return true
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var pointer := _screen_to_footer(event.position)
+		if event.pressed and _radio_speed_interaction_rect().has_point(pointer):
+			is_dragging_speed_needle = true
+			_update_speed_needle_drag(pointer)
+			queue_redraw()
+			return true
+		if not event.pressed and is_dragging_speed_needle:
+			_update_speed_needle_drag(pointer)
+			_finish_speed_needle_drag()
+			return true
+	elif event is InputEventMouseMotion and is_dragging_speed_needle:
+		_update_speed_needle_drag(_screen_to_footer(event.position))
+		queue_redraw()
+		return true
 	return false
 
 
@@ -2217,7 +2244,17 @@ func _draw_panel_frame(rect: Rect2, fill: Color, border: Color, width: float) ->
 
 func _draw_footer() -> void:
 	var deck := Rect2(12.0, 1138.0, 696.0, 112.0)
-	RykoFlatSpaceUi.draw_footer_deck(self, UI_FONT, deck, launcher.x, _recall_button_rect(), state == TurnState.FIRING)
+	RykoFlatSpaceUi.draw_footer_deck(
+		self,
+		UI_FONT,
+		deck,
+		_radio_speed_track_rect(),
+		speed_needle_position,
+		BALL_SPEED_LABELS,
+		selected_ball_speed,
+		_recall_button_rect(),
+		state == TurnState.FIRING
+	)
 
 
 func _draw_footer_menu_control() -> void:
