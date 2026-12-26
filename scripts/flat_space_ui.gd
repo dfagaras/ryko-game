@@ -156,21 +156,32 @@ static func draw_header_deck(
 	score_text: String,
 	round_text: String,
 	balls_text: String,
-	pause_rect: Rect2
+	pause_rect: Rect2,
+	header_height: float = 112.0
 ) -> void:
-	draw_tracked_label(canvas, font, "SCORE", Vector2(28.0, 22.0), 13, Color(MUTED, 1.0), 2.4)
-	draw_label_left(canvas, bold_font, score_text, Vector2(28.0, 54.0), 34, CREAM)
+	var label_y := header_height * 0.24
+	var value_y := header_height * 0.62
+	draw_tracked_label(canvas, font, "SCORE", Vector2(28.0, label_y), 14, MUTED, 2.6)
+	draw_label_left(canvas, bold_font, score_text, Vector2(28.0, value_y), 40, CREAM)
 
-	draw_tracked_label(canvas, font, "ROUND", Vector2(360.0, 16.0), 13, MUTED, 2.4, true)
-	var round_center := Vector2(360.0, 52.0)
-	canvas.draw_arc(round_center, 22.0, 0.0, TAU, 32, CREAM, 1.8, true)
-	draw_label(canvas, bold_font, round_text.pad_zeros(2), round_center, 18, CREAM)
-	canvas.draw_circle(round_center + Vector2(0.0, 22.0), 2.8, CORAL)
+	draw_tracked_label(canvas, font, "ROUND", Vector2(360.0, label_y - 4.0), 14, MUTED, 2.6, true)
+	var round_center := Vector2(360.0, value_y)
+	var ring_radius := 26.0 if header_height >= 104.0 else 22.0
+	canvas.draw_arc(round_center, ring_radius, 0.0, TAU, 36, CREAM, 2.0, true)
+	draw_label(canvas, bold_font, round_text.pad_zeros(2), round_center, 20, CREAM)
+	canvas.draw_circle(round_center + Vector2(0.0, ring_radius), 3.0, CORAL)
 
-	draw_tracked_label(canvas, font, "BALLS", Vector2(548.0, 22.0), 13, MUTED, 2.4, true)
-	canvas.draw_circle(Vector2(516.0, 54.0), 3.6, CREAM)
-	draw_label(canvas, bold_font, balls_text, Vector2(552.0, 54.0), 24, CREAM)
-	canvas.draw_line(Vector2(608.0, 26.0), Vector2(608.0, 66.0), Color(MUTED, 0.55), 1.2, true)
+	draw_tracked_label(canvas, font, "BALLS", Vector2(536.0, label_y), 14, MUTED, 2.6, true)
+	canvas.draw_circle(Vector2(500.0, value_y), 4.2, CREAM)
+	draw_label(canvas, bold_font, balls_text, Vector2(540.0, value_y), 28, CREAM)
+	var divider_x := 604.0
+	canvas.draw_line(
+		Vector2(divider_x, header_height * 0.28),
+		Vector2(divider_x, header_height * 0.78),
+		Color(MUTED, 0.55),
+		1.2,
+		true
+	)
 	draw_pause_icon(canvas, pause_rect.get_center(), CREAM)
 
 
@@ -185,7 +196,7 @@ static func draw_footer_deck(
 	recall_rect: Rect2,
 	recall_enabled: bool
 ) -> void:
-	draw_tracked_label(canvas, font, "SPEED", Vector2(track.position.x, track.position.y - 16.0), 13, MUTED, 2.2)
+	draw_tracked_label(canvas, font, "SPEED", Vector2(track.position.x, track.position.y - 22.0), 14, MUTED, 2.4)
 	draw_round_rect_border(canvas, track, Color("#1A1D23"), Color(MUTED, 0.35), 12.0, 1.4)
 	var slot_width := track.size.x / float(speed_labels.size())
 	for speed_index in range(speed_labels.size()):
@@ -201,7 +212,7 @@ static func draw_footer_deck(
 			font,
 			String(speed_labels[speed_index]),
 			slot.get_center(),
-			15,
+			17,
 			BG if selected else Color(CREAM, 0.78)
 		)
 
@@ -215,7 +226,7 @@ static func draw_footer_deck(
 		icon_center + Vector2(6.0, 2.0),
 		icon_center + Vector2(0.0, 10.0)
 	]), ink)
-	draw_label(canvas, font, "RECALL", recall_rect.get_center() + Vector2(16.0, 0.0), 16, ink)
+	draw_label(canvas, font, "RECALL", recall_rect.get_center() + Vector2(16.0, 0.0), 18, ink)
 
 
 static func draw_label_left(
@@ -261,8 +272,8 @@ static func draw_tracked_label(
 
 
 static func draw_pause_icon(canvas: CanvasItem, center: Vector2, color: Color) -> void:
-	canvas.draw_rect(Rect2(center + Vector2(-7.0, -9.0), Vector2(3.2, 18.0)), color, true)
-	canvas.draw_rect(Rect2(center + Vector2(3.8, -9.0), Vector2(3.2, 18.0)), color, true)
+	canvas.draw_rect(Rect2(center + Vector2(-8.0, -11.0), Vector2(3.6, 22.0)), color, true)
+	canvas.draw_rect(Rect2(center + Vector2(4.4, -11.0), Vector2(3.6, 22.0)), color, true)
 
 
 static func draw_speaker_icon(canvas: CanvasItem, center: Vector2, color: Color, muted: bool) -> void:

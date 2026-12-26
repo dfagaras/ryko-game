@@ -1,18 +1,26 @@
 extends "res://scripts/main.gd"
 
 const HEADER_FONT: Font = preload("res://assets/fonts/Oxanium-VariableFont_wght.ttf")
-const HEADER_HEIGHT := 80.0
+const HEADER_HEIGHT := 112.0
 const HEADER_RECT := Rect2(0.0, 0.0, W, HEADER_HEIGHT)
-const HEADER_BOARD_GAP := 16.0
-const BOARD_FOOTER_GAP := 16.0
+const HEADER_BOARD_GAP := 54.0
+const BOARD_FOOTER_GAP := 45.0
 const FOOTER_VISUAL_TOP := 1108.0
-const FOOTER_VISUAL_HEIGHT := 80.0
+const FOOTER_VISUAL_HEIGHT := 127.0
+const SPEED_RECALL_GAP := 26.0
+const RECALL_WIDTH := 228.0
 
-const FOOTER_HEIGHT := 80.0
+const FOOTER_HEIGHT := 127.0
 const FOOTER_Y := 1108.0
 const FOOTER_CONTROL_SIZE := 108.0
 const FOOTER_CONTROL_CENTER_Y := 1198.0
 const FOOTER_SIDE_SCOPE_GAP := 116.0
+
+var layout_header_height := HEADER_HEIGHT
+var layout_header_gap := HEADER_BOARD_GAP
+var layout_footer_gap := BOARD_FOOTER_GAP
+var layout_control_height := 87.0
+var layout_footer_height := FOOTER_VISUAL_HEIGHT
 
 # Gameplay music stays deliberately below the ball/block SFX. Two players are
 # used so tracks can overlap for a smooth equal-power crossfade instead of
@@ -157,17 +165,52 @@ func _start_music_crossfade() -> void:
 func _update_responsive_layout() -> void:
 	super._update_responsive_layout()
 	var safe_insets := _safe_vertical_insets(layout_viewport_size)
-	var board_height := LAUNCH_LINE_Y - BOARD_TOP
-	var composition_height := HEADER_HEIGHT + HEADER_BOARD_GAP + board_height + BOARD_FOOTER_GAP + FOOTER_VISUAL_HEIGHT
 	var safe_top := safe_insets.x
 	var safe_bottom := layout_viewport_size.y - safe_insets.y
+	_fit_chrome_metrics(safe_bottom - safe_top)
+	var board_height := LAUNCH_LINE_Y - BOARD_TOP
+	var composition_height := layout_header_height + layout_header_gap + board_height + layout_footer_gap + layout_footer_height
 	var composition_top := safe_top + maxf(0.0, (safe_bottom - safe_top - composition_height) * 0.5)
 
-	# Keep header, board, and footer as one stack so tall phones never open
-	# large empty gaps between those three pieces.
-	layout_board_y_offset = composition_top + HEADER_HEIGHT + HEADER_BOARD_GAP - BOARD_TOP
+	# Keep header, board, and footer as one stack. Tall screens get the airy
+	# gaps; shorter screens clamp that extra padding so the stack stays on screen.
+	layout_board_y_offset = composition_top + layout_header_height + layout_header_gap - BOARD_TOP
 	layout_header_y_offset = composition_top
-	layout_footer_y_offset = layout_board_y_offset + LAUNCH_LINE_Y + BOARD_FOOTER_GAP - FOOTER_VISUAL_TOP
+	layout_footer_y_offset = layout_board_y_offset + LAUNCH_LINE_Y + layout_footer_gap - FOOTER_VISUAL_TOP
+
+
+func _fit_chrome_metrics(available_height: float) -> void:
+	layout_header_height = HEADER_HEIGHT
+	layout_header_gap = HEADER_BOARD_GAP
+	layout_footer_gap = BOARD_FOOTER_GAP
+	layout_control_height = 87.0
+	layout_footer_height = 40.0 + layout_control_height
+
+	var board_height := LAUNCH_LINE_Y - BOARD_TOP
+	var needed := layout_header_height + layout_header_gap + board_height + layout_footer_gap + layout_footer_height
+	var overflow := needed + 16.0 - available_height
+	if overflow <= 0.0:
+		return
+
+	var header_gap_room := layout_header_gap - 22.0
+	var footer_gap_room := layout_footer_gap - 18.0
+	var gap_room := header_gap_room + footer_gap_room
+	var gap_cut := minf(overflow, gap_room)
+	if gap_room > 0.0 and gap_cut > 0.0:
+		layout_header_gap -= gap_cut * (header_gap_room / gap_room)
+		layout_footer_gap -= gap_cut * (footer_gap_room / gap_room)
+	overflow -= gap_cut
+	if overflow <= 0.0:
+		return
+
+	var control_cut := minf(overflow, layout_control_height - 58.0)
+	layout_control_height -= control_cut
+	layout_footer_height = 40.0 + layout_control_height
+	overflow -= control_cut
+	if overflow <= 0.0:
+		return
+
+	layout_header_height -= minf(overflow, layout_header_height - 90.0)
 
 
 func _start_new_run() -> void:
@@ -281,12 +324,12 @@ func _footer_rect() -> Rect2:
 	# directions by layout_content_x to reach the physical phone edges.
 	return Rect2(
 		Vector2(-layout_content_x, FOOTER_Y),
-		Vector2(layout_viewport_size.x, FOOTER_HEIGHT)
+		Vector2(layout_viewport_size.x, layout_footer_height)
 	)
 
 
 func _draw_footer() -> void:
-	var deck := Rect2(Vector2(BOARD_LEFT, FOOTER_VISUAL_TOP), Vector2(BOARD_RIGHT - BOARD_LEFT, FOOTER_VISUAL_HEIGHT))
+	var deck := Rect2(Vector2(BOARD_LEFT, FOOTER_VISUAL_TOP), Vector2(BOARD_RIGHT - BOARD_LEFT, layout_footer_height))
 	RykoFlatSpaceUi.draw_footer_deck(
 		self,
 		HEADER_FONT,
@@ -301,19 +344,32 @@ func _draw_footer() -> void:
 
 
 func _menu_button_rect() -> Rect2:
-	return Rect2(Vector2(640.0, 22.0), Vector2(52.0, 48.0))
+	var button_height := minf(58.0, layout_header_height - 16.0)
+	return Rect2(
+		Vector2(632.0, (layout_header_height - button_height) * 0.5),
+		Vector2(60.0, button_height)
+	)
+
+
+func _speed_bar_width() -> float:
+	return BOARD_RIGHT - BOARD_LEFT - SPEED_RECALL_GAP - RECALL_WIDTH
 
 
 func _recall_button_rect() -> Rect2:
-	return Rect2(Vector2(448.0, 1130.0), Vector2(244.0, 52.0))
+	var track := _radio_speed_track_rect()
+	return Rect2(
+		Vector2(track.end.x + SPEED_RECALL_GAP, track.position.y),
+		Vector2(RECALL_WIDTH, layout_control_height)
+	)
 
 
 func _speed_module_rect() -> Rect2:
-	return Rect2(Vector2(28.0, 1110.0), Vector2(404.0, 76.0))
+	return Rect2(Vector2(BOARD_LEFT, FOOTER_VISUAL_TOP), Vector2(_speed_bar_width(), layout_footer_height))
 
 
 func _radio_speed_track_rect() -> Rect2:
-	return Rect2(Vector2(28.0, 1130.0), Vector2(404.0, 52.0))
+	var track_top := FOOTER_VISUAL_TOP + layout_footer_height - 8.0 - layout_control_height
+	return Rect2(Vector2(BOARD_LEFT, track_top), Vector2(_speed_bar_width(), layout_control_height))
 
 
 func _radio_speed_interaction_rect() -> Rect2:

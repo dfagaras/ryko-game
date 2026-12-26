@@ -38,5 +38,6 @@ func _draw_header() -> void:
 		_format_score(score),
 		str(turn),
 		"×%d" % ball_count,
-		_menu_button_rect()
+		_menu_button_rect(),
+		layout_header_height
 	)
