@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "levelId": "level_008",
+  "name": "Phase Break",
+  "boardScale": 1,
+  "boardColumns": 7,
+  "boardRows": 9,
+  "ball": {
+    "sizeMultiplier": 1
+  },
+  "rules": {
+    "mode": "clear_limited",
+    "startingBalls": 7,
+    "winCondition": "clear_all_content",
+    "loseCondition": "move_limit",
+    "moveLimit": 12,
+    "descent": {
+      "rowsPerMove": 1,
+      "incomingSource": "authored",
+      "loseWhenBlockReachesLaunchLine": true
+    }
+  },
+  "initialBoard": [
+    {
+      "column": 0,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 1,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 2,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 4,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 5,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 6,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 3,
+      "row": 1,
+      "kind": "power",
+      "type": "ion",
+      "orientation": "horizontal"
+    },
+    {
+      "column": 3,
+      "row": 3,
+      "kind": "power",
+      "type": "ghost"
+    },
+    {
+      "column": 2,
+      "row": 3,
+      "kind": "block",
+      "shape": "triangle",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber",
+      "orientation": "bottom_right"
+    },
+    {
+      "column": 4,
+      "row": 3,
+      "kind": "block",
+      "shape": "triangle",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber",
+      "orientation": "bottom_left"
+    },
+    {
+      "column": 3,
+      "row": 0,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 10,
+      "color": "amber"
+    },
+    {
+      "column": 3,
+      "row": 4,
+      "kind": "pickup",
+      "type": "plus_ball"
+    }
+  ],
+  "topRow": [],
+  "incomingRows": []
+}

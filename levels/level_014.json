@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "levelId": "level_014",
+  "name": "Falling Rows",
+  "boardScale": 1,
+  "boardColumns": 7,
+  "boardRows": 9,
+  "ball": {
+    "sizeMultiplier": 1
+  },
+  "rules": {
+    "mode": "descent",
+    "startingBalls": 8,
+    "winCondition": "clear_all_content",
+    "loseCondition": "block_reaches_launch_line",
+    "moveLimit": 16,
+    "descent": {
+      "rowsPerMove": 1,
+      "incomingSource": "authored",
+      "loseWhenBlockReachesLaunchLine": true
+    }
+  },
+  "initialBoard": [
+    {
+      "column": 1,
+      "row": 0,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber"
+    },
+    {
+      "column": 3,
+      "row": 0,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 7,
+      "color": "amber"
+    },
+    {
+      "column": 5,
+      "row": 0,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber"
+    },
+    {
+      "column": 2,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber"
+    },
+    {
+      "column": 4,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber"
+    },
+    {
+      "column": 3,
+      "row": 1,
+      "kind": "power",
+      "type": "ion",
+      "orientation": "horizontal"
+    },
+    {
+      "column": 0,
+      "row": 2,
+      "kind": "pickup",
+      "type": "plus_ball"
+    },
+    {
+      "column": 6,
+      "row": 2,
+      "kind": "pickup",
+      "type": "plus_ball"
+    }
+  ],
+  "topRow": [],
+  "incomingRows": [
+    {
+      "afterMove": 1,
+      "cells": [
+        {
+          "column": 0,
+          "row": 0,
+          "kind": "block",
+          "shape": "square",
+          "variant": "normal",
+          "hp": 5,
+          "color": "amber"
+        },
+        {
+          "column": 6,
+          "row": 0,
+          "kind": "block",
+          "shape": "square",
+          "variant": "normal",
+          "hp": 5,
+          "color": "amber"
+        },
+        {
+          "column": 3,
+          "row": 0,
+          "kind": "pickup",
+          "type": "plus_ball"
+        }
+      ]
+    },
+    {
+      "afterMove": 2,
+      "cells": [
+        {
+          "column": 2,
+          "row": 0,
+          "kind": "block",
+          "shape": "square",
+          "variant": "normal",
+          "hp": 6,
+          "color": "amber"
+        },
+        {
+          "column": 4,
+          "row": 0,
+          "kind": "block",
+          "shape": "square",
+          "variant": "normal",
+          "hp": 6,
+          "color": "amber"
+        }
+      ]
+    },
+    {
+      "afterMove": 3,
+      "cells": [
+        {
+          "column": 1,
+          "row": 0,
+          "kind": "block",
+          "shape": "triangle",
+          "variant": "normal",
+          "hp": 6,
+          "color": "amber",
+          "orientation": "bottom_right"
+        },
+        {
+          "column": 5,
+          "row": 0,
+          "kind": "block",
+          "shape": "triangle",
+          "variant": "normal",
+          "hp": 6,
+          "color": "amber",
+          "orientation": "bottom_left"
+        }
+      ]
+    },
+    {
+      "afterMove": 4,
+      "cells": [
+        {
+          "column": 3,
+          "row": 0,
+          "kind": "block",
+          "shape": "square",
+          "variant": "normal",
+          "hp": 8,
+          "color": "amber"
+        },
+        {
+          "column": 0,
+          "row": 0,
+          "kind": "power",
+          "type": "ghost"
+        }
+      ]
+    }
+  ]
+}

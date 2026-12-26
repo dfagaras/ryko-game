@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "levelId": "level_013",
+  "name": "Laser Gate",
+  "boardScale": 1,
+  "boardColumns": 7,
+  "boardRows": 9,
+  "ball": {
+    "sizeMultiplier": 1
+  },
+  "rules": {
+    "mode": "clear_limited",
+    "startingBalls": 7,
+    "winCondition": "clear_all_content",
+    "loseCondition": "move_limit",
+    "moveLimit": 12,
+    "descent": {
+      "rowsPerMove": 1,
+      "incomingSource": "authored",
+      "loseWhenBlockReachesLaunchLine": true
+    }
+  },
+  "initialBoard": [
+    {
+      "column": 1,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 3,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 9,
+      "color": "amber"
+    },
+    {
+      "column": 5,
+      "row": 1,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 8,
+      "color": "amber"
+    },
+    {
+      "column": 2,
+      "row": 2,
+      "kind": "block",
+      "shape": "triangle",
+      "variant": "normal",
+      "hp": 7,
+      "color": "amber",
+      "orientation": "top_left"
+    },
+    {
+      "column": 4,
+      "row": 2,
+      "kind": "block",
+      "shape": "triangle",
+      "variant": "normal",
+      "hp": 7,
+      "color": "amber",
+      "orientation": "top_right"
+    },
+    {
+      "column": 0,
+      "row": 3,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber"
+    },
+    {
+      "column": 6,
+      "row": 3,
+      "kind": "block",
+      "shape": "square",
+      "variant": "normal",
+      "hp": 6,
+      "color": "amber"
+    },
+    {
+      "column": 3,
+      "row": 3,
+      "kind": "power",
+      "type": "ghost"
+    },
+    {
+      "column": 3,
+      "row": 2,
+      "kind": "pickup",
+      "type": "plus_ball"
+    },
+    {
+      "column": 1,
+      "row": 4,
+      "kind": "pickup",
+      "type": "plus_ball"
+    },
+    {
+      "column": 5,
+      "row": 4,
+      "kind": "pickup",
+      "type": "plus_ball"
+    }
+  ],
+  "topRow": [],
+  "incomingRows": [],
+  "mechanics": {
+    "lasers": [
+      {
+        "id": "laser_gate",
+        "from": {
+          "x": 0.0,
+          "y": 0.52
+        },
+        "to": {
+          "x": 1.0,
+          "y": 0.52
+        },
+        "onSeconds": 1.1,
+        "offSeconds": 1.8,
+        "startDelay": 0.4,
+        "startsOn": false
+      }
+    ]
+  }
+}

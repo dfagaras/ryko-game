@@ -241,6 +241,13 @@ func _level_option_rect(index: int) -> Rect2:
 
 
 func _level_display_name(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file != null:
+		var json := JSON.new()
+		if json.parse(file.get_as_text()) == OK and typeof(json.data) == TYPE_DICTIONARY:
+			var level_name := String((json.data as Dictionary).get("name", "")).strip_edges()
+			if not level_name.is_empty():
+				return level_name.to_upper()
 	return path.get_file().trim_suffix(".json").replace("_", " ").to_upper()
 
 
